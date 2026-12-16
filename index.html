@@ -1,1558 +1,767 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ar" dir="rtl">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>حاسبة الأوقات الكوكبية - Planetary Hours Calculator</title>
-    <style>
-        :root {
-            --primary-bg: #1a1a1a;
-            --secondary-bg: #2d2d2d;
-            --text-color: #ffffff;
-            --accent-color: #4a90e2;
-            --border-color: #444;
-            --highlight-bg: #3a3a3a;
-            --current-day-bg: #ff6b35;
-            --current-day-text: #ffffff;
-        }
-
-        /* Planetary Themes - Redesigned */
-        .theme-saturn {
-            --primary-bg: #2c2c3e;
-            --secondary-bg: #3e3e52;
-            --text-color: #d4d4d8;
-            --accent-color: #71717a;
-            --border-color: #52525b;
-            --highlight-bg: #27272a;
-            --current-day-bg: #ef4444;
-            --current-day-text: #ffffff;
-        }
-
-        .theme-jupiter {
-            --primary-bg: #064e3b;
-            --secondary-bg: #065f46;
-            --text-color: #ecfdf5;
-            --accent-color: #fbbf24;
-            --border-color: #059669;
-            --highlight-bg: #047857;
-            --current-day-bg: #f59e0b;
-            --current-day-text: #064e3b;
-        }
-
-        .theme-mars {
-            --primary-bg: #7f1d1d;
-            --secondary-bg: #991b1b;
-            --text-color: #fef2f2;
-            --accent-color: #fca5a5;
-            --border-color: #dc2626;
-            --highlight-bg: #b91c1c;
-            --current-day-bg: #fbbf24;
-            --current-day-text: #7f1d1d;
-        }
-
-        .theme-sun {
-            --primary-bg: #f59e0b;
-            --secondary-bg: #d97706;
-            --text-color: #451a03;
-            --accent-color: #92400e;
-            --border-color: #b45309;
-            --highlight-bg: #f59e0b;
-            --current-day-bg: #1e40af;
-            --current-day-text: #ffffff;
-        }
-
-        .theme-venus {
-            --primary-bg: #fce7f3;
-            --secondary-bg: #f3e8ff;
-            --text-color: #581c87;
-            --accent-color: #a855f7;
-            --border-color: #c084fc;
-            --highlight-bg: #e9d5ff;
-            --current-day-bg: #10b981;
-            --current-day-text: #ffffff;
-        }
-
-        .theme-mercury {
-            --primary-bg: #1e3a8a;
-            --secondary-bg: #1d4ed8;
-            --text-color: #e0e7ff;
-            --accent-color: #c0c0c0;
-            --border-color: #6b7280;
-            --highlight-bg: #3730a3;
-            --current-day-bg: #fbbf24;
-            --current-day-text: #1e3a8a;
-        }
-
-        .theme-moon {
-            --primary-bg: #1e1b4b;
-            --secondary-bg: #312e81;
-            --text-color: #e0e7ff;
-            --accent-color: #a5b4fc;
-            --border-color: #6366f1;
-            --highlight-bg: #3730a3;
-            --current-day-bg: #fbbf24;
-            --current-day-text: #1e1b4b;
-        }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: var(--primary-bg);
-            color: var(--text-color);
-            line-height: 1.6;
-            transition: all 0.3s ease;
-        }
-
-        .container {
-            max-width: 1400px;
-            margin: 0 auto;
-            padding: 20px;
-        }
-
-        .header {
-            text-align: center;
-            margin-bottom: 30px;
-            padding: 20px;
-            background-color: var(--secondary-bg);
-            border-radius: 10px;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-        }
-
-        .header h1 {
-            font-size: 2.5rem;
-            margin-bottom: 10px;
-            color: var(--accent-color);
-        }
-
-        .header p {
-            font-size: 1.1rem;
-            opacity: 0.8;
-        }
-
-        .controls {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 20px;
-            justify-content: center;
-            align-items: center;
-            margin-bottom: 30px;
-            padding: 20px;
-            background-color: var(--secondary-bg);
-            border-radius: 10px;
-        }
-
-        .input-group {
-            display: flex;
-            flex-direction: column;
-            gap: 5px;
-        }
-
-        .input-group label {
-            font-weight: bold;
-            color: var(--accent-color);
-        }
-
-        .input-group input {
-            padding: 10px;
-            border: 2px solid var(--border-color);
-            border-radius: 5px;
-            background-color: var(--primary-bg);
-            color: var(--text-color);
-            font-size: 1rem;
-        }
-
-        .input-group input:focus {
-            outline: none;
-            border-color: var(--accent-color);
-        }
-
-        .btn {
-            padding: 12px 24px;
-            background-color: var(--accent-color);
-            color: white;
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
-            font-size: 1rem;
-            font-weight: bold;
-            transition: all 0.3s ease;
-        }
-
-        .btn:hover {
-            background-color: var(--highlight-bg);
-            transform: translateY(-2px);
-        }
-
-        .language-toggle {
-            display: flex;
-            gap: 10px;
-        }
-
-        .language-toggle button {
-            padding: 8px 16px;
-            background-color: var(--highlight-bg);
-            color: var(--text-color);
-            border: 2px solid var(--border-color);
-            border-radius: 5px;
-            cursor: pointer;
-            transition: all 0.3s ease;
-        }
-
-        .language-toggle button.active {
-            background-color: var(--accent-color);
-            border-color: var(--accent-color);
-        }
-
-        .theme-selector {
-            display: flex;
-            gap: 10px;
-        }
-
-        .theme-btn {
-            width: 30px;
-            height: 30px;
-            border: 2px solid var(--border-color);
-            border-radius: 50%;
-            cursor: pointer;
-            transition: all 0.3s ease;
-        }
-
-        .theme-btn.saturn { background-color: #2c2c3e; }
-        .theme-btn.jupiter { background-color: #064e3b; }
-        .theme-btn.mars { background-color: #7f1d1d; }
-        .theme-btn.sun { background-color: #f59e0b; }
-        .theme-btn.venus { background-color: #fce7f3; border: 2px solid #a855f7; }
-        .theme-btn.mercury { background-color: #1e3a8a; }
-        .theme-btn.moon { background-color: #1e1b4b; }
-
-        .theme-btn:hover {
-            transform: scale(1.1);
-        }
-
-        .theme-btn.active {
-            border-color: var(--accent-color);
-            box-shadow: 0 0 10px var(--accent-color);
-        }
-
-        .tables-container {
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 30px;
-        }
-
-        .table-section {
-            background-color: var(--secondary-bg);
-            border-radius: 10px;
-            padding: 20px;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-        }
-
-        .table-section h2 {
-            text-align: center;
-            margin-bottom: 20px;
-            color: var(--accent-color);
-            font-size: 1.8rem;
-        }
-
-        .planetary-table {
-            width: 100%;
-            border-collapse: collapse;
-            margin: 20px 0;
-            font-size: 0.9rem;
-        }
-
-        .planetary-table th,
-        .planetary-table td {
-            border: 1px solid var(--border-color);
-            padding: 8px;
-            text-align: center;
-            vertical-align: middle;
-        }
-
-        .planetary-table th {
-            background-color: var(--highlight-bg);
-            color: var(--text-color);
-            font-weight: bold;
-            position: sticky;
-            top: 0;
-            z-index: 10;
-        }
-
-        .planetary-table td {
-            background-color: var(--primary-bg);
-        }
-
-        .current-day {
-            background-color: var(--current-day-bg) !important;
-            color: var(--current-day-text) !important;
-        }
-
-        .current-hour {
-            background-color: rgba(255, 193, 7, 0.3) !important;
-            border: 2px solid #ffc107 !important;
-            box-shadow: 0 0 8px rgba(255, 193, 7, 0.5) !important;
-        }
-
-        .planet-cell {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 5px;
-        }
-
-        .planet-symbol {
-            font-size: 1.2rem;
-        }
-
-        .planet-name {
-            font-size: 0.8rem;
-            font-weight: bold;
-        }
-
-        .hour-time {
-            font-size: 0.75rem;
-            color: var(--accent-color);
-        }
-
-        .hour-duration {
-            font-size: 0.7rem;
-            opacity: 0.7;
-            font-style: italic;
-        }
-
-        .hour-number {
-            background-color: var(--highlight-bg);
-            font-weight: bold;
-            color: var(--accent-color);
-        }
-
-        /* Widget Mode Styles */
-        .widget-container {
-            position: fixed;
-            top: 20px;
-            right: 20px;
-            width: 280px;
-            background-color: var(--secondary-bg);
-            border: 2px solid var(--border-color);
-            border-radius: 15px;
-            padding: 20px;
-            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3);
-            z-index: 1000;
-            transition: all 0.3s ease;
-            display: none;
-        }
-
-        .widget-container.show {
-            display: block;
-        }
-
-        .widget-header {
-            text-align: center;
-            margin-bottom: 15px;
-            color: var(--accent-color);
-            font-size: 1.1rem;
-            font-weight: bold;
-        }
-
-        .widget-current-hour {
-            text-align: center;
-            padding: 15px;
-            background-color: var(--primary-bg);
-            border-radius: 10px;
-            border: 2px solid var(--accent-color);
-            margin-bottom: 15px;
-        }
-
-        .widget-planet-symbol {
-            font-size: 2rem;
-            margin-bottom: 8px;
-        }
-
-        .widget-planet-name {
-            font-size: 1.2rem;
-            font-weight: bold;
-            color: var(--accent-color);
-            margin-bottom: 5px;
-        }
-
-        .widget-time-range {
-            font-size: 0.9rem;
-            opacity: 0.8;
-            margin-bottom: 5px;
-        }
-
-        .widget-period {
-            font-size: 0.8rem;
-            background-color: var(--highlight-bg);
-            padding: 3px 8px;
-            border-radius: 5px;
-            display: inline-block;
-        }
-
-        .widget-message {
-            margin-top: 10px;
-            padding: 10px;
-            background-color: var(--primary-bg);
-            border-radius: 8px;
-            border: 1px solid var(--border-color);
-            font-size: 0.8rem;
-            line-height: 1.4;
-            text-align: center;
-        }
-
-        /* Tooltip styles */
-        .planet-cell {
-            position: relative;
-            cursor: pointer;
-        }
-
-        .tooltip {
-            position: absolute;
-            bottom: 100%;
-            left: 50%;
-            transform: translateX(-50%);
-            background-color: var(--secondary-bg);
-            color: var(--text-color);
-            padding: 8px 12px;
-            border-radius: 6px;
-            border: 1px solid var(--border-color);
-            font-size: 0.75rem;
-            line-height: 1.3;
-            white-space: nowrap;
-            z-index: 1000;
-            opacity: 0;
-            visibility: hidden;
-            transition: opacity 0.3s ease, visibility 0.3s ease;
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
-            max-width: 250px;
-            white-space: normal;
-            text-align: center;
-        }
-
-        .planet-cell:hover .tooltip {
-            opacity: 1;
-            visibility: visible;
-        }
-
-        .tooltip::after {
-            content: '';
-            position: absolute;
-            top: 100%;
-            left: 50%;
-            transform: translateX(-50%);
-            border: 5px solid transparent;
-            border-top-color: var(--secondary-bg);
-        }
-
-        .widget-controls {
-            display: flex;
-            gap: 10px;
-            justify-content: center;
-        }
-
-        .widget-btn {
-            padding: 8px 12px;
-            background-color: var(--accent-color);
-            color: white;
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
-            font-size: 0.8rem;
-            transition: all 0.3s ease;
-        }
-
-        .widget-btn:hover {
-            background-color: var(--highlight-bg);
-        }
-
-        .widget-toggle {
-            position: fixed;
-            top: 20px;
-            right: 20px;
-            background-color: var(--accent-color);
-            color: white;
-            border: none;
-            border-radius: 50%;
-            width: 50px;
-            height: 50px;
-            cursor: pointer;
-            font-size: 1.2rem;
-            z-index: 1001;
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
-            transition: all 0.3s ease;
-        }
-
-        .widget-toggle:hover {
-            transform: scale(1.1);
-        }
-
-        .planetary-theme-selector {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            margin-top: 10px;
-        }
-
-        .planetary-theme-btn {
-            width: 35px;
-            height: 35px;
-            border: 2px solid var(--border-color);
-            border-radius: 50%;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.2rem;
-            position: relative;
-        }
-
-        .planetary-theme-btn:hover {
-            transform: scale(1.1);
-        }
-
-        .planetary-theme-btn.active {
-            border-color: var(--accent-color);
-            box-shadow: 0 0 10px var(--accent-color);
-        }
-
-        @media (max-width: 768px) {
-            .header h1 {
-                font-size: 2rem;
-            }
-
-            .controls {
-                flex-direction: column;
-                gap: 15px;
-            }
-
-            .planetary-table {
-                font-size: 0.8rem;
-            }
-
-            .planetary-table th,
-            .planetary-table td {
-                padding: 6px;
-            }
-
-            .planet-symbol {
-                font-size: 1rem;
-            }
-
-            .planet-name {
-                font-size: 0.7rem;
-            }
-
-            .hour-time {
-                font-size: 0.7rem;
-            }
-        }
-
-        @media (max-width: 480px) {
-            .container {
-                padding: 10px;
-            }
-
-            .planetary-table {
-                font-size: 0.7rem;
-            }
-
-            .planetary-table th,
-            .planetary-table td {
-                padding: 4px;
-            }
-
-            .planet-symbol {
-                font-size: 0.9rem;
-            }
-
-            .planet-name {
-                font-size: 0.6rem;
-            }
-
-            .hour-time {
-                font-size: 0.6rem;
-            }
-        }
-
-        /* RTL/LTR specific styles */
-        body[dir="rtl"] .controls {
-            direction: rtl;
-        }
-
-        body[dir="ltr"] .controls {
-            direction: ltr;
-        }
-
-        body[dir="ltr"] {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        }
-
-        body[dir="rtl"] {
-            font-family: 'Segoe UI', 'Arabic UI Text', Tahoma, Geneva, sans-serif;
-        }
-    </style>
-</head>
-<body dir="rtl">
-    <div class="container">
-        <div class="header">
-            <h1 id="main-title">حاسبة الأوقات الكوكبية</h1>
-            <p id="subtitle">احسب الأوقات الكوكبية بناءً على أوقات الشروق والغروب</p>
-            <div id="current-date" style="margin-top: 15px; font-size: 1.1rem; color: var(--accent-color); font-weight: bold;"></div>
-        </div>
-
-        <div class="controls">
-            <div class="input-group">
-                <label for="sunrise" id="sunrise-label">وقت الشروق:</label>
-                <input type="time" id="sunrise" value="06:00">
-            </div>
-            
-            <div class="input-group">
-                <label for="sunset" id="sunset-label">وقت الغروب:</label>
-                <input type="time" id="sunset" value="18:00">
-            </div>
-            
-            <div class="input-group">
-                <label for="current-hour" id="current-hour-label">الساعة الحالية:</label>
-                <input type="time" id="current-hour">
-            </div>
-            
-            <button class="btn" id="current-time-btn" onclick="setCurrentTime()" style="background-color: var(--highlight-bg);">🕐 الوقت الحالي</button>
-            
-            <button class="btn" id="calculate-btn" onclick="calculateTimes()">حساب الأوقات</button>
-            
-            <button class="btn" id="auto-location-btn" onclick="getLocationAndTimes()" style="background-color: var(--highlight-bg);">📍 الموقع التلقائي</button>
-            
-            <button class="btn" id="time-format-btn" onclick="toggleTimeFormat()" style="background-color: var(--highlight-bg);">24h</button>
-            
-            <div class="language-toggle">
-                <button id="lang-ar" class="active" onclick="setLanguage('ar')">العربية</button>
-                <button id="lang-en" onclick="setLanguage('en')">English</button>
-            </div>
-        </div>
-
-        <div class="tables-container">
-            <div class="table-section">
-                <h2 id="day-hours-title">الأوقات النهارية</h2>
-                <div class="table-container">
-                    <table class="planetary-table" id="day-table">
-                        <thead>
-                            <tr>
-                                <th id="hour-header">الساعة</th>
-                                <th class="day-header">السبت</th>
-                                <th class="day-header">الأحد</th>
-                                <th class="day-header">الاثنين</th>
-                                <th class="day-header">الثلاثاء</th>
-                                <th class="day-header">الأربعاء</th>
-                                <th class="day-header">الخميس</th>
-                                <th class="day-header">الجمعة</th>
-                            </tr>
-                        </thead>
-                        <tbody id="day-hours-body">
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-
-            <div class="table-section">
-                <h2 id="night-hours-title">الأوقات الليلية</h2>
-                <div class="table-container">
-                    <table class="planetary-table" id="night-table">
-                        <thead>
-                            <tr>
-                                <th id="night-hour-header">الساعة</th>
-                                <th class="night-day-header">ليلة الأحد</th>
-                                <th class="night-day-header">ليلة الاثنين</th>
-                                <th class="night-day-header">ليلة الثلاثاء</th>
-                                <th class="night-day-header">ليلة الأربعاء</th>
-                                <th class="night-day-header">ليلة الخميس</th>
-                                <th class="night-day-header">ليلة الجمعة</th>
-                                <th class="night-day-header">ليلة السبت</th>
-                            </tr>
-                        </thead>
-                        <tbody id="night-hours-body">
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Widget Toggle Button -->
-    <button class="widget-toggle" id="widget-toggle" onclick="toggleWidget()">🕐</button>
-
-    <!-- Planetary Hour Widget -->
-    <div class="widget-container" id="planetary-widget">
-        <div class="widget-header" id="widget-header">Current Planetary Hour</div>
-        <div class="widget-current-hour" id="widget-content">
-            <div class="widget-planet-symbol" id="widget-symbol">⏳</div>
-            <div class="widget-planet-name" id="widget-planet">Calculating...</div>
-            <div class="widget-time-range" id="widget-time">Please set times first</div>
-            <div class="widget-period" id="widget-period">...</div>
-            <div class="widget-message" id="widget-message">...</div>
-        </div>
-        <div class="widget-controls">
-            <button class="widget-btn" onclick="updateWidget()" id="widget-refresh">🔄 Refresh</button>
-            <button class="widget-btn" onclick="toggleWidget()" id="widget-close">✕ Close</button>
-        </div>
-    </div>
-
-    <script>
-        // Planet data with Arabic guidance messages
-        const planets = [
-            { 
-                name: 'زحل', 
-                symbol: '♄', 
-                nameEn: 'Saturn',
-                message: 'للتعويق والتأخير والمنع والنحوسة'
-            },
-            { 
-                name: 'المشتري', 
-                symbol: '♃', 
-                nameEn: 'Jupiter',
-                message: 'لليمن والبركة والخير وقضاء الحوائج'
-            },
-            { 
-                name: 'المريخ', 
-                symbol: '♂', 
-                nameEn: 'Mars',
-                message: 'للنزاع والبطش والخصومات وسفك الدماء'
-            },
-            { 
-                name: 'الشمس', 
-                symbol: '☀', 
-                nameEn: 'Sun',
-                message: 'لعلو المنزلة، السلطان، الرياسة، قهر الأعداء، الرفعة'
-            },
-            { 
-                name: 'الزهرة', 
-                symbol: '♀', 
-                nameEn: 'Venus',
-                message: 'للمحبة والألفة واللذة'
-            },
-            { 
-                name: 'عطارد', 
-                symbol: '☿', 
-                nameEn: 'Mercury',
-                message: 'للعلم والفهم والكتابة والبلاغة'
-            },
-            { 
-                name: 'القمر', 
-                symbol: '🌙', 
-                nameEn: 'Moon',
-                message: 'للقبول والإقبال والألفة والتخييل'
-            }
-        ];
-
-        // Day rulers (first hour of each day)
-        const dayRulers = {
-            0: 0, // Saturday - Saturn
-            1: 3, // Sunday - Sun
-            2: 6, // Monday - Moon
-            3: 2, // Tuesday - Mars
-            4: 5, // Wednesday - Mercury
-            5: 1, // Thursday - Jupiter
-            6: 4  // Friday - Venus
-        };
-
-        // Language translations
-        const translations = {
-            ar: {
-                title: 'حاسبة الأوقات الكوكبية',
-                subtitle: 'احسب الأوقات الكوكبية بناءً على أوقات الشروق والغروب',
-                sunrise: 'وقت الشروق:',
-                sunset: 'وقت الغروب:',
-                currentHour: 'الساعة الحالية:',
-                calculate: 'حساب الأوقات',
-                currentTime: '🕐 الوقت الحالي',
-                autoLocation: '📍 الموقع التلقائي',
-                timeFormat24: '24h',
-                timeFormat12: '12h',
-                widgetHeader: 'الساعة الكوكبية الحالية',
-                calculating: 'جاري الحساب...',
-                setTimesFirst: 'يرجى تعيين الأوقات أولاً',
-                refresh: '🔄 تحديث',
-                close: '✕ إغلاق',
-                daytime: 'نهاري',
-                nighttime: 'ليلي',
-                dayHours: 'الأوقات النهارية',
-                nightHours: 'الأوقات الليلية',
-                hour: 'الساعة',
-                days: ['السبت', 'الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة'],
-                nightDays: ['ليلة الأحد', 'ليلة الاثنين', 'ليلة الثلاثاء', 'ليلة الأربعاء', 'ليلة الخميس', 'ليلة الجمعة', 'ليلة السبت']
-            },
-            en: {
-                title: 'Planetary Hours Calculator',
-                subtitle: 'Calculate planetary hours based on sunrise and sunset times',
-                sunrise: 'Sunrise Time:',
-                sunset: 'Sunset Time:',
-                currentHour: 'Current Hour:',
-                calculate: 'Calculate Times',
-                currentTime: '🕐 Current Time',
-                autoLocation: '📍 Auto Location',
-                timeFormat24: '24h',
-                timeFormat12: '12h',
-                widgetHeader: 'Current Planetary Hour',
-                calculating: 'Calculating...',
-                setTimesFirst: 'Please set times first',
-                refresh: '🔄 Refresh',
-                close: '✕ Close',
-                daytime: 'Daytime',
-                nighttime: 'Nighttime',
-                dayHours: 'Daytime Hours',
-                nightHours: 'Nighttime Hours',
-                hour: 'Hour',
-                days: ['Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
-                nightDays: ['Sunday Night', 'Monday Night', 'Tuesday Night', 'Wednesday Night', 'Thursday Night', 'Friday Night', 'Saturday Night']
-            }
-        };
-
-        let currentLanguage = 'ar';
-        let currentTheme = 'saturn'; // Default to Saturn theme
-        let autoThemeEnabled = true; // Enable automatic theme switching
-        let is24HourFormat = true; // Default to 24-hour format
-
-        // Initialize the app
-        function init() {
-            updateCurrentDate();
-            // Remove automatic setting of current time on init
-            highlightCurrentDay();
-            calculateTimes();
-            // Set initial theme to Saturn
-            applyTheme('saturn');
-        }
-
-        // Set current time in the input field (now called manually)
-        function setCurrentTime() {
-            const now = new Date();
-            const hours = now.getHours().toString().padStart(2, '0');
-            const minutes = now.getMinutes().toString().padStart(2, '0');
-            document.getElementById('current-hour').value = `${hours}:${minutes}`;
-            
-            // After setting time, update highlights and widget
-            highlightCurrentHour();
-            updateWidget();
-            setAutoTheme();
-        }
-
-        // Update current date display
-        function updateCurrentDate() {
-            const now = new Date();
-            const gregorianOptions = { 
-                weekday: 'long', 
-                year: 'numeric', 
-                month: 'long', 
-                day: 'numeric' 
-            };
-            
-            let gregorianDate;
-            if (currentLanguage === 'ar') {
-                gregorianDate = now.toLocaleDateString('ar-SA', gregorianOptions);
-            } else {
-                gregorianDate = now.toLocaleDateString('en-US', gregorianOptions);
-            }
-            
-            // Show only Gregorian date
-            document.getElementById('current-date').innerHTML = gregorianDate;
-        }
-
-        // Set language
-        function setLanguage(lang) {
-            currentLanguage = lang;
-            const body = document.body;
-            const html = document.documentElement;
-            
-            if (lang === 'ar') {
-                body.setAttribute('dir', 'rtl');
-                html.setAttribute('dir', 'rtl');
-                html.setAttribute('lang', 'ar');
-            } else {
-                body.setAttribute('dir', 'ltr');
-                html.setAttribute('dir', 'ltr');
-                html.setAttribute('lang', 'en');
-            }
-
-            // Update UI text
-            document.getElementById('main-title').textContent = translations[lang].title;
-            document.getElementById('subtitle').textContent = translations[lang].subtitle;
-            document.getElementById('sunrise-label').textContent = translations[lang].sunrise;
-            document.getElementById('sunset-label').textContent = translations[lang].sunset;
-            document.getElementById('current-hour-label').textContent = translations[lang].currentHour;
-            document.getElementById('calculate-btn').textContent = translations[lang].calculate;
-            document.getElementById('current-time-btn').textContent = translations[lang].currentTime;
-            document.getElementById('auto-location-btn').textContent = translations[lang].autoLocation;
-            
-            // Update time format button
-            const timeFormatBtn = document.getElementById('time-format-btn');
-            timeFormatBtn.textContent = is24HourFormat ? 
-                translations[lang].timeFormat24 : 
-                translations[lang].timeFormat12;
-            
-            // Update widget translations
-            updateWidgetTranslations();
-            document.getElementById('day-hours-title').textContent = translations[lang].dayHours;
-            document.getElementById('night-hours-title').textContent = translations[lang].nightHours;
-            document.getElementById('hour-header').textContent = translations[lang].hour;
-            document.getElementById('night-hour-header').textContent = translations[lang].hour;
-
-            // Update day headers
-            const dayHeaders = document.querySelectorAll('.day-header');
-            const nightDayHeaders = document.querySelectorAll('.night-day-header');
-            
-            dayHeaders.forEach((header, index) => {
-                header.textContent = translations[lang].days[index];
-            });
-            
-            nightDayHeaders.forEach((header, index) => {
-                header.textContent = translations[lang].nightDays[index];
-            });
-
-            // Update language toggle
-            document.getElementById('lang-ar').classList.toggle('active', lang === 'ar');
-            document.getElementById('lang-en').classList.toggle('active', lang === 'en');
-
-            // Update current date
-            updateCurrentDate();
-
-            // Recalculate to update planet names
-            calculateTimes();
-        }
-
-        // Set theme
-        function setTheme(theme) {
-            currentTheme = theme;
-            autoThemeEnabled = false; // Disable auto-theme when manually selected
-            applyTheme(theme);
-        }
-
-        // Apply theme to the UI
-        function applyTheme(theme) {
-            const body = document.body;
-            
-            // Remove all theme classes
-            body.classList.remove('theme-saturn', 'theme-jupiter', 'theme-mars', 'theme-sun', 'theme-venus', 'theme-mercury', 'theme-moon');
-            
-            // Add new theme class
-            body.classList.add('theme-' + theme);
-
-            // Update planetary theme toggle
-            document.querySelectorAll('.planetary-theme-btn').forEach(btn => {
-                btn.classList.remove('active');
-            });
-            const planetaryTheme = document.querySelector(`.planetary-theme-btn.${theme}`);
-            if (planetaryTheme) {
-                planetaryTheme.classList.add('active');
-            }
-        }
-
-        // Auto-set theme based on current planetary hour
-        function setAutoTheme() {
-            if (!autoThemeEnabled) return;
-            
-            const sunriseInput = document.getElementById('sunrise').value;
-            const sunsetInput = document.getElementById('sunset').value;
-            const currentHourInput = document.getElementById('current-hour').value;
-            
-            if (!sunriseInput || !sunsetInput || !currentHourInput) {
-                return;
-            }
-            
-            const currentTime = parseTime(currentHourInput);
-            const sunrise = parseTime(sunriseInput);
-            const sunset = parseTime(sunsetInput);
-            
-            // Use astronomical day logic
-            const dayIndex = getAstronomicalDayIndex(currentTime, sunrise, sunset);
-            
-            let isDaytime, hourIndex;
-            
-            if (currentTime >= sunrise && currentTime < sunset) {
-                // Daytime hour
-                isDaytime = true;
-                const dayDuration = (sunset - sunrise) / 12;
-                hourIndex = Math.floor((currentTime - sunrise) / dayDuration);
-                hourIndex = Math.min(hourIndex, 11);
-            } else {
-                // Nighttime hour
-                isDaytime = false;
-                const nightDuration = (24 * 60 - (sunset - sunrise)) / 12;
-                let timeFromSunset;
-                
-                if (currentTime >= sunset) {
-                    timeFromSunset = currentTime - sunset;
-                } else {
-                    timeFromSunset = (24 * 60 - sunset) + currentTime;
-                }
-                
-                hourIndex = Math.floor(timeFromSunset / nightDuration);
-                hourIndex = Math.min(hourIndex, 11);
-            }
-            
-            // Calculate planet
-            let baseIndex = dayRulers[dayIndex];
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>الساعات الكوكبية</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--line:#30374d;--muted:#b0b9d2;--gold:#f4d497;--panel:#141b30}
+body{min-height:100vh;margin:0;background:radial-gradient(ellipse at 20% 0,#1b2340,transparent 60%),#0b1020;color:#f4f5ff;font:15px/1.5 "Segoe UI",Tahoma,sans-serif}
+main{max-width:1510px;margin:auto;padding:22px 3vw 40px}
+header,.row,nav,.tools,h2,.legend,.fields{display:flex;align-items:center;gap:12px}
+header,h2,.tools{justify-content:space-between}
+header{margin-bottom:20px}
+h1,h2,p{margin:0}
+h1{font:normal 30px Georgia,serif}
+:lang(ar) h1{font:600 26px Tahoma,sans-serif}
+small,#date,.legend,#status,#error{color:var(--muted);font-size:14px}
+button,input{font:inherit;color:inherit;border:1px solid #414961;border-radius:10px;padding:9px 15px;background:#202840;cursor:pointer}
+button:hover{background:#323d5d}
+:focus-visible{outline:3px solid white;outline-offset:-3px}
+button:disabled{opacity:.65;cursor:wait}
+.hero,.tables{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+section,dialog{background:var(--panel);border:1px solid var(--line);border-radius:18px;color:inherit}
+.hero{background:linear-gradient(110deg,#222d50,#181e36 70%);padding:24px;margin-bottom:18px;position:relative;isolation:isolate;overflow:hidden}
+#sky{position:absolute;inset-inline-start:0;top:0;width:54%;height:100%;z-index:-1}
+[dir=rtl] #sky{transform:scaleX(-1)}
+#summary{display:flex;align-items:center;gap:22px}
+#orb{height:116px;width:116px;border-radius:50%;display:grid;place-items:center;flex:none;color:var(--tone);font:64px "Segoe UI Symbol",sans-serif;border:1px solid currentColor;background:radial-gradient(circle at 34% 25%,color-mix(in srgb,currentColor 30%,#192340),#0c1329 77%);box-shadow:0 0 36px color-mix(in srgb,currentColor 18%,transparent),0 0 0 8px #ffffff09}
+#planet{font:normal 40px Georgia,serif;color:var(--tone)}
+:lang(ar) #planet{font:600 34px Tahoma,sans-serif}
+#range{font-size:19px;font-variant-numeric:tabular-nums}
+#message{color:#d0d6ea;margin-top:5px}
+#state{color:var(--gold);font-weight:600}
+.tools{gap:6px;flex-wrap:wrap}
+.fields{margin-bottom:14px}
+.fields button,label{flex:1;min-width:0}
+.fields button{background:#10172c;text-align:start;padding:9px 12px;border-color:#38425e}
+.fields button:hover{border-color:var(--gold)}
+.fields b{font-size:19px;display:block;font-weight:500}
+.primary{background:var(--gold);color:#171c2d;font-weight:600;border-color:transparent}
+.primary:hover{background:#ffe4b6}
+#status{margin-top:8px}
+h2{font-size:18px;padding:14px 16px;color:var(--gold)}
+#night h2{color:#c7bcff}
+h2 small{font-weight:400}
+table{border-collapse:separate;border-spacing:0;width:100%;table-layout:fixed;text-align:center;font-size:13px}
+th,td{padding:0;border-top:1px solid #ffffff12}
+th{background:#1d253d;color:#c6cfe6;height:42px;font-weight:600;position:sticky;top:0;z-index:1}
+th:first-child{width:94px}
+td:first-child{font-variant-numeric:tabular-nums;color:#dde2f1}
+td small{display:inline-block;width:22px;font-size:12px;color:#98a4c2}
+td button{display:flex;align-items:center;justify-content:center;gap:4px;width:100%;background:transparent;border:0;border-radius:6px;padding:0;height:39px}
+i{font:19px "Segoe UI Symbol","Apple Symbols",sans-serif;color:var(--tone)}
+.current-day{background:#2b324c}
+th.current-day{color:var(--gold);box-shadow:inset 0 -2px var(--gold)}
+.current-hour button,.current-hour button:hover{background:var(--tone);color:#101628;font-weight:700}
+.current-hour i{color:inherit}
+tr:has(.current-hour) td:first-child{color:var(--gold);font-weight:bold}
+.tables section{padding-bottom:6px}
+.legend{justify-content:center;flex-wrap:wrap;margin:12px 0;display:none}
+.legend span{display:flex;align-items:center;gap:4px}
+dialog{width:min(440px,94vw);padding:24px}
+dialog::backdrop{background:#050817bb}
+dialog h2{padding:0;margin-bottom:14px}
+dialog .row{margin-top:20px;justify-content:flex-end}
+input{width:100%;display:block;text-align:center;margin-top:6px;padding:9px 2px;font-size:18px}
+#error{color:#ffb0a5}
+#detail{font-size:18px}
+#detail p{margin-top:10px}
+[hidden]{display:none!important}
+@media(max-width:1320px) and (min-width:981px), (max-width:680px){
+td button{flex-direction:column;gap:0;font-size:12px;height:46px}
+th:first-child{width:76px}
+td small{display:none}
+}
+@media(max-width:980px){
+.tables,.hero{grid-template-columns:1fr}
+#sky{width:100%;height:52%}
+main{max-width:800px}
+}
+@media(max-width:600px){
+main{padding:14px 9px 30px}
+header,nav,.fields{gap:5px}
+header{margin-bottom:14px}
+h1,:lang(ar) h1{font-size:20px}
+#date,small,#status{font-size:12px}
+button,.fields button{padding:8px;font-size:14px}
+.hero{padding:15px;gap:14px;margin-bottom:10px}
+#orb{width:68px;height:68px;font-size:40px}
+#summary{gap:15px;font-size:13px}
+#planet,:lang(ar) #planet{font-size:28px}
+#range,.fields b{font-size:16px}
+td span{display:none}
+td button{height:36px}
+td i{font-size:21px}
+th{font-size:11px;line-height:1.35}
+td:first-child{font-size:11px}
+th:first-child{width:57px}
+.legend{display:grid;grid-template-columns:repeat(7,1fr);gap:0;font-size:11px}
+.legend span{flex-direction:column;gap:0}
+h2{font-size:16px;padding:12px}
+}
+</style>
+<main>
+<header><div><h1 id="title"></h1><div id="date"></div></div>
+<nav><button id="format"></button><button id="language"></button></nav></header>
+<section class="hero">
+<svg id="sky" viewBox="0 0 700 230" preserveAspectRatio="xMinYMid slice" aria-hidden="true">
+<defs><pattern id="stars" width="157" height="91" patternUnits="userSpaceOnUse"><path fill="#fff" d="M12 35h1v1h-1zM83 56h1v1h-1zM146 20h1v1h-1zM65 7l.7 3 3 .7-3 .7-.7 3-.7-3-3-.7 3-.7z"/></pattern></defs>
+<path fill="url(#stars)" opacity=".42" d="M0 0h700v230H0z"/>
+<g transform="rotate(-28 90 115)" fill="none" stroke="#ffffff21"><ellipse cx="90" cy="115" rx="175" ry="89"/><ellipse cx="90" cy="115" rx="250" ry="122"/><circle cx="265" cy="115" r="4" fill="#e2c28b"/><circle cx="90" cy="237" r="3" fill="#fff"/></g></svg>
+<div id="summary"><div id="orb"></div><div><div id="state"></div><div id="planet"></div><bdi dir="ltr" id="range"></bdi><p id="message"></p></div></div>
+<div><div class="fields"><button id="rise"></button><button id="set"></button><button id="clock"></button></div>
+<div class="tools"><button class="primary" id="locate"></button><button id="now"></button><button id="jump"></button></div>
+<p id="status" role="status"></p></div></section>
+<div class="legend" id="legend"></div>
+<div class="tables"><section id="day"></section><section id="night"></section></div>
+</main>
+<dialog id="settings" aria-labelledby="editTitle"><form id="form" novalidate>
+<h2 id="editTitle"></h2><div class="fields"><label><small id="riseLabel"></small><input id="draft0" value="06:00" dir="ltr" maxlength="5"></label>
+<label><small id="setLabel"></small><input id="draft1" value="18:00" dir="ltr" maxlength="5"></label>
+<label><small id="timeLabel"></small><input id="draft2" dir="ltr" maxlength="5"></label></div>
+<p id="error" role="alert"></p><div class="row"><button type="button" id="cancel"></button><button class="primary" id="save"></button></div></form></dialog>
+<dialog id="detail" aria-labelledby="detailTitle"><h2 id="detailTitle"></h2><div id="info"></div><div class="row"><button id="close"></button></div></dialog>
+<input hidden id="sunrise" value="06:00"><input hidden id="sunset" value="18:00"><input hidden id="current-hour">
+<script>
+// Planet data with Arabic guidance messages
+const planets = [
+    {
+        name: 'زحل',
+        symbol: '♄',
+        nameEn: 'Saturn',
+        message: 'للتعويق والتأخير والمنع والنحوسة'
+    },
+    {
+        name: 'المشتري',
+        symbol: '♃',
+        nameEn: 'Jupiter',
+        message: 'لليمن والبركة والخير وقضاء الحوائج'
+    },
+    {
+        name: 'المريخ',
+        symbol: '♂',
+        nameEn: 'Mars',
+        message: 'للنزاع والبطش والخصومات وسفك الدماء'
+    },
+    {
+        name: 'الشمس',
+        symbol: '☀',
+        nameEn: 'Sun',
+        message: 'لعلو المنزلة، السلطان، الرياسة، قهر الأعداء، الرفعة'
+    },
+    {
+        name: 'الزهرة',
+        symbol: '♀',
+        nameEn: 'Venus',
+        message: 'للمحبة والألفة واللذة'
+    },
+    {
+        name: 'عطارد',
+        symbol: '☿',
+        nameEn: 'Mercury',
+        message: 'للعلم والفهم والكتابة والبلاغة'
+    },
+    {
+        name: 'القمر',
+        symbol: '🌙',
+        nameEn: 'Moon',
+        message: 'للقبول والإقبال والألفة والتخييل'
+    }
+];
+
+// Day rulers (first hour of each day)
+const dayRulers = {
+    0: 0, // Saturday - Saturn
+    1: 3, // Sunday - Sun
+    2: 6, // Monday - Moon
+    3: 2, // Tuesday - Mars
+    4: 5, // Wednesday - Mercury
+    5: 1, // Thursday - Jupiter
+    6: 4  // Friday - Venus
+};
+
+const $ = id => document.getElementById(id);
+const ids = ['sunrise','sunset','current-hour'];
+const colors = ['#c2acf9','#8cceff','#ff9189','#ffd079','#79dcc2','#f8aada','#d2dbef'];
+const symbols = ['♄','♃','♂︎','☀︎','♀︎','☿','☾'];
+const guidance = [
+    'Obstruction, delay, prevention and misfortune',
+    'Good fortune, blessings, kindness and fulfilling needs',
+    'Conflict, force, disputes and bloodshed',
+    'High standing, authority, leadership, victory over enemies and advancement',
+    'Love, affection and pleasure',
+    'Knowledge, understanding, writing and eloquence',
+    'Acceptance, favor, companionship and imagination'
+];
+function preference(key, value) {
+    try {
+        if (value === undefined) return localStorage.getItem(key);
+        localStorage.setItem(key, value);
+    } catch {} // Storage may be unavailable in private browsing.
+}
+let ar = preference('language') !== 'en';
+let is24HourFormat = preference('format') !== '12';
+let live = true, source = 'default', pending = '', issue = '', request = 0;
+const t = (arabic, english) => ar ? arabic : english;
+const digits = value => ar ? String(value).replace(/\d/g, n => '٠١٢٣٤٥٦٧٨٩'[n]) : String(value);
+const nameOf = i => t(planets[i].name, planets[i].nameEn);
+const messageOf = i => t(planets[i].message, guidance[i]);
+const days = () => t('السبت الأحد الاثنين الثلاثاء الأربعاء الخميس الجمعة','Saturday Sunday Monday Tuesday Wednesday Thursday Friday').split(' ');
+const period = day => day ? t('النهار','Day') : t('الليل','Night');
+const hourText = (day,h) => period(day) + ' · ' + t('الساعة ','Hour ') + digits(h+1);
+const range = (a,b) => ar ? '\u2066'+formatTime(a)+'\u2069 – \u2066'+formatTime(b)+'\u2069' : formatTime(a)+' – '+formatTime(b);
+function heading(day,d) {
+    const next = days()[(d+1)%7];
+    return day ? days()[d] : t('ليلة '+next,'Night before '+next);
+}
+function renderStatus() {
+    const messages = {
+        default:t('أوقات افتراضية. شارك موقعك أو أدخل وقتي الشروق والغروب.','Sample times. Share your location or enter sunrise and sunset.'),
+        manual:t('أوقات شروق وغروب يدوية','Using manually entered sunrise and sunset'),
+        local:t('حسب موقعك اليوم','Using today’s sunrise and sunset for your location'),
+        stale:t('أوقات الأمس. حدّث موقعك أو أدخل أوقات اليوم.','Yesterday’s times. Refresh location or enter today’s times.'),
+        locating:t('جارٍ تحديد موقعك…','Finding your location…'),
+        fetching:t('جارٍ جلب وقتي الشروق والغروب…','Fetching sunrise and sunset…'),
+        denied:t('السماح بالموقع متوقف. فعّله في المتصفح أو أدخل الأوقات يدوياً.','Location blocked. Allow it in your browser or enter times manually.'),
+        failed:t('تعذّر جلب الأوقات. أعد المحاولة أو أدخلها يدوياً.','Couldn’t get local times. Retry or enter them manually.')
+    };
+    $('status').textContent = messages[pending] || [messages[issue],messages[source]].filter(Boolean).join(' · ');
+    $('locate').disabled = !!pending;
+    $('locate').textContent = source === 'local' ? t('تحديث الموقع','Refresh location') : t('استخدام موقعي','Use my location');
+}
+function render() {
+    document.documentElement.lang = t('ar','en');
+    document.documentElement.dir = t('rtl','ltr');
+    document.title = $('title').textContent = t('الساعات الكوكبية','Planetary Hours');
+    $('date').textContent = new Date().toLocaleDateString(t('ar-EG','en-US'),{dateStyle:'full'});
+    $('language').textContent = t('الإنجليزية','Arabic');
+    $('format').textContent = is24HourFormat ? t('٢٤ س','24h') : t('١٢ س','12h');
+    $('language').title = t('تغيير اللغة','Change language');
+    $('format').title = t('تبديل تنسيق الوقت','Switch time format');
+    $('now').textContent = t('العودة إلى الآن','Back to now');
+    $('now').hidden = live;
+    $('jump').textContent = t('عرض في الجدول','Show in grid');
+    $('close').textContent = t('إغلاق','Close');
+    $('editTitle').textContent = t('تعديل الأوقات بنظام ٢٤ ساعة','Edit times in 24-hour format');
+    $('save').textContent = t('تطبيق','Apply');
+    $('cancel').textContent = t('إلغاء','Cancel');
+    const labels = [t('الشروق','Sunrise'),t('الغروب','Sunset'),live?t('الآن','Now'):t('معاينة','Preview')];
+    ['rise','set','clock'].forEach((key,i)=>{
+        $(key).innerHTML = `<small>${labels[i]}</small><b><bdi dir="ltr">${formatTime(parseTime($(ids[i]).value))}</bdi></b>`;
+        $(['riseLabel','setLabel','timeLabel'][i]).textContent = i===2?t('الوقت','Time'):labels[i];
+    });
+    $('legend').innerHTML = symbols.map((s,i)=>`<span><i style="--tone:${colors[i]}">${s}</i>${nameOf(i)}</span>`).join('');
+    renderStatus();
+    calculateTimes();
+}
+function formatTime(minutes) {
+    return digits(rawTime(minutes).replace('AM',t('ص','AM')).replace('PM',t('م','PM')));
+}
+function buildTable(key, duration, day) {
+    const title = day ? t('ساعات النهار','Daylight hours') : t('ساعات الليل','Night hours');
+    const length = digits(Math.round(duration)) + t(' د لكل ساعة',' min per hour');
+    const headers = days().map((d,i)=>{
+        const label = heading(day,i);
+        const short = ar ? label : day ? d.slice(0,3) : 'Before<br>'+days()[(i+1)%7].slice(0,3);
+        return `<th scope="col" class="${day?'':'night-'}day-header" aria-label="${label}" title="${label}">${short}</th>`;
+    }).join('');
+    $(key).innerHTML = `<h2 id="${key}-title"><span>${day?'☀︎':'☾'} ${title}</span><small>${length}</small></h2>
+        <table id="${key}-table" aria-labelledby="${key}-title"><thead><tr><th>${t('البداية','Start')}</th>${headers}</tr></thead>
+        <tbody id="${key}-hours-body"></tbody></table>`;
+}
+function showDetail(i, day, d, h, times) {
+    $('detailTitle').textContent = symbols[i]+' '+nameOf(i);
+    $('detailTitle').style.color = colors[i];
+    $('info').innerHTML = `${heading(day,d)} · ${hourText(day,h)}<br><bdi dir="ltr">${times}</bdi><p>${messageOf(i)}</p>`;
+    $('detail').showModal();
+}
+function highlightCurrentDay() {
+    const sunriseInput = document.getElementById('sunrise').value;
+    const sunsetInput = document.getElementById('sunset').value;
+
+    if (!sunriseInput || !sunsetInput) {
+        // Fallback to calendar date if times not set
+        const today = new Date().getDay();
+        let dayIndex;
+        switch(today) {
+            case 0: dayIndex = 1; break; // Sunday
+            case 1: dayIndex = 2; break; // Monday
+            case 2: dayIndex = 3; break; // Tuesday
+            case 3: dayIndex = 4; break; // Wednesday
+            case 4: dayIndex = 5; break; // Thursday
+            case 5: dayIndex = 6; break; // Friday
+            case 6: dayIndex = 0; break; // Saturday
+        }
+        highlightDayColumns(dayIndex);
+        return;
+    }
+
+    // Use astronomical day logic
+    const now = new Date();
+    const currentTime = now.getHours() * 60 + now.getMinutes();
+    const sunrise = parseTime(sunriseInput);
+    const sunset = parseTime(sunsetInput);
+
+    const astronomicalDayIndex = getAstronomicalDayIndex(currentTime, sunrise, sunset);
+    highlightDayColumns(astronomicalDayIndex);
+}
+
+// Get the day index based on astronomical day (not calendar day)
+function getAstronomicalDayIndex(currentTime, sunrise, sunset) {
+    const calendarDate = new Date();
+    let calendarDayIndex;
+
+    // Convert JavaScript day to our table index
+    switch(calendarDate.getDay()) {
+        case 0: calendarDayIndex = 1; break; // Sunday -> index 1
+        case 1: calendarDayIndex = 2; break; // Monday -> index 2
+        case 2: calendarDayIndex = 3; break; // Tuesday -> index 3
+        case 3: calendarDayIndex = 4; break; // Wednesday -> index 4
+        case 4: calendarDayIndex = 5; break; // Thursday -> index 5
+        case 5: calendarDayIndex = 6; break; // Friday -> index 6
+        case 6: calendarDayIndex = 0; break; // Saturday -> index 0
+    }
+
+    if (currentTime >= sunrise && currentTime < sunset) {
+        // Daytime: use today's calendar day
+        return calendarDayIndex;
+    } else if (currentTime >= sunset) {
+        // After sunset: still today's astronomical day (same day continues into night)
+        return calendarDayIndex;
+    } else {
+        // Before sunrise (past midnight): we're still in yesterday's astronomical day
+        // Go back one day in our table order
+        return (calendarDayIndex + 6) % 7;
+    }
+}
+
+// Highlight the day columns based on dayIndex
+function highlightDayColumns(dayIndex) {
+    // Remove previous highlights
+    document.querySelectorAll('.current-day').forEach(cell => {
+        cell.classList.remove('current-day');
+    });
+
+    // Add current day highlight to headers
+    const dayHeaders = document.querySelectorAll('.day-header');
+    const nightDayHeaders = document.querySelectorAll('.night-day-header');
+
+    if (dayHeaders[dayIndex]) {
+        dayHeaders[dayIndex].classList.add('current-day');
+    }
+    if (nightDayHeaders[dayIndex]) {
+        nightDayHeaders[dayIndex].classList.add('current-day');
+    }
+
+    // Highlight corresponding columns in both tables
+    const dayTable = document.getElementById('day-table');
+    const nightTable = document.getElementById('night-table');
+
+    // For day table, highlight the current day column
+    const dayRows = dayTable.querySelectorAll('tbody tr');
+    dayRows.forEach(row => {
+        const cells = row.querySelectorAll('td');
+        if (cells[dayIndex + 1]) {
+            cells[dayIndex + 1].classList.add('current-day');
+        }
+    });
+
+    // For night table, highlight the same column position
+    const nightRows = nightTable.querySelectorAll('tbody tr');
+    nightRows.forEach(row => {
+        const cells = row.querySelectorAll('td');
+        if (cells[dayIndex + 1]) {
+            cells[dayIndex + 1].classList.add('current-day');
+        }
+    });
+}
+
+function calculateTimes() {
+    const sunriseInput = document.getElementById('sunrise').value;
+    const sunsetInput = document.getElementById('sunset').value;
+
+    if (!sunriseInput || !sunsetInput) {
+        alert(currentLanguage === 'ar' ? 'يرجى إدخال أوقات الشروق والغروب' : 'Please enter sunrise and sunset times');
+        return;
+    }
+
+    const sunrise = parseTime(sunriseInput);
+    const sunset = parseTime(sunsetInput);
+
+    // Calculate day and night durations
+    const dayDuration = (sunset - sunrise) / 12; // 12 daytime hours
+    const nightDuration = (24 * 60 - (sunset - sunrise)) / 12; // 12 nighttime hours
+
+    buildTable('day',dayDuration,true);
+    buildTable('night',nightDuration,false);
+    generateHoursTable('day-hours-body', sunrise, dayDuration, true);
+    generateHoursTable('night-hours-body', sunset, nightDuration, false);
+
+    // Re-highlight current day
+    if (live) highlightCurrentDay();
+    else highlightDayColumns(getAstronomicalDayIndex(parseTime($('current-hour').value), sunrise, sunset));
+
+    // Highlight current hour if set
+    highlightCurrentHour();
+
+    // Update widget
+    updateWidget();
+
+
+
+}
+
+function parseTime(timeString) {
+    const [hours, minutes] = timeString.split(':').map(Number);
+    return hours * 60 + minutes;
+}
+
+// Format minutes to time string with 12/24 hour support
+function rawTime(minutes) {
+    const hours24 = Math.floor(minutes / 60) % 24;
+    const mins = Math.floor(minutes % 60);
+
+    if (is24HourFormat) {
+        return `${hours24.toString().padStart(2, '0')}:${mins.toString().padStart(2, '0')}`;
+    } else {
+        // 12-hour format
+        const hours12 = hours24 === 0 ? 12 : hours24 > 12 ? hours24 - 12 : hours24;
+        const ampm = hours24 >= 12 ? 'PM' : 'AM';
+        return `${hours12}:${mins.toString().padStart(2, '0')} ${ampm}`;
+    }
+}
+
+function generateHoursTable(bodyId, startTime, hourDuration, isDaytime) {
+    const tbody = document.getElementById(bodyId);
+    tbody.innerHTML = '';
+
+    for (let hour = 0; hour < 12; hour++) {
+        const row = document.createElement('tr');
+
+        // Hour number
+        const hourCell = document.createElement('td');
+        hourCell.className = 'hour-number';
+        hourCell.textContent = hour + 1;
+        row.appendChild(hourCell);
+
+        // For each day of the week
+        for (let day = 0; day < 7; day++) {
+            const cell = document.createElement('td');
+
+            // Calculate planet index - keep the original logic
+            const baseIndex = dayRulers[day];
             let planetIndex;
-            
+
             if (isDaytime) {
-                planetIndex = (baseIndex + hourIndex) % 7;
+                planetIndex = (baseIndex + hour) % 7;
             } else {
-                planetIndex = (baseIndex + 12 + hourIndex) % 7;
+                // Night hours continue from where day hours left off
+                planetIndex = (baseIndex + 12 + hour) % 7;
             }
-            
-            const planet = planets[planetIndex];
-            
-            // Map planet to theme
-            const planetThemeMap = {
-                'زحل': 'saturn',
-                'المشتري': 'jupiter', 
-                'المريخ': 'mars',
-                'الشمس': 'sun',
-                'الزهرة': 'venus',
-                'عطارد': 'mercury',
-                'القمر': 'moon'
-            };
-            
-            const newTheme = planetThemeMap[planet.name];
-            if (newTheme && newTheme !== currentTheme) {
-                currentTheme = newTheme;
-                applyTheme(newTheme);
+
+
+            // Calculate time
+            const time = startTime + (hour * hourDuration);
+            const timeString = formatTime(time);
+            const times = range(time,time+hourDuration);
+            if (day === 0) {
+                hourCell.innerHTML = `<small>${digits(hour+1)}</small><bdi dir="ltr">${timeString}</bdi>`;
             }
+            const button = document.createElement('button');
+            button.style.setProperty('--tone',colors[planetIndex]);
+            button.innerHTML = `<i>${symbols[planetIndex]}</i><span>${nameOf(planetIndex)}</span>`;
+            button.setAttribute('aria-label',[heading(isDaytime,day),hourText(isDaytime,hour),nameOf(planetIndex),times].join(' · '));
+            button.title = nameOf(planetIndex)+' · '+times+' · '+messageOf(planetIndex);
+            button.onclick = ()=>showDetail(planetIndex,isDaytime,day,hour,times);
+            cell.appendChild(button);
+            row.appendChild(cell);
+        }
+        tbody.appendChild(row);
+    }
+}
+
+async function fetchSunriseSunset(latitude, longitude) {
+    const apiUrl = `https://api.sunrisesunset.io/json?lat=${latitude}&lng=${longitude}&time_format=24`;
+
+    const controller = new AbortController();
+    const timer = setTimeout(()=>controller.abort(),15000);
+    let response;
+    try {
+        response = await fetch(apiUrl, {signal:controller.signal});
+    } finally {
+        clearTimeout(timer);
+    }
+    if (!response.ok) {
+        throw new Error('Failed to fetch sunrise/sunset data');
+    }
+
+    const data = await response.json();
+    if (data.status !== 'OK') {
+        throw new Error('Invalid response from sunrise/sunset API');
+    }
+
+    return {
+        sunrise: data.results.sunrise,
+        sunset: data.results.sunset
+    };
+}
+
+// Get current position using geolocation API
+function getCurrentPosition() {
+    return new Promise((resolve, reject) => {
+        if (!navigator.geolocation) {
+            reject(new Error('Geolocation is not supported by this browser.'));
+            return;
         }
 
-        // Highlight current day - FIXED VERSION
-        function highlightCurrentDay() {
-            const sunriseInput = document.getElementById('sunrise').value;
-            const sunsetInput = document.getElementById('sunset').value;
-            
-            if (!sunriseInput || !sunsetInput) {
-                // Fallback to calendar date if times not set
-                const today = new Date().getDay();
-                let dayIndex;
-                switch(today) {
-                    case 0: dayIndex = 1; break; // Sunday
-                    case 1: dayIndex = 2; break; // Monday
-                    case 2: dayIndex = 3; break; // Tuesday
-                    case 3: dayIndex = 4; break; // Wednesday
-                    case 4: dayIndex = 5; break; // Thursday
-                    case 5: dayIndex = 6; break; // Friday
-                    case 6: dayIndex = 0; break; // Saturday
-                }
-                highlightDayColumns(dayIndex);
-                return;
+        navigator.geolocation.getCurrentPosition(
+            resolve,
+            reject,
+            {
+                enableHighAccuracy: true,
+                timeout: 10000,
+                maximumAge: 600000 // 10 minutes cache
             }
-            
-            // Use astronomical day logic
-            const now = new Date();
-            const currentTime = now.getHours() * 60 + now.getMinutes();
-            const sunrise = parseTime(sunriseInput);
-            const sunset = parseTime(sunsetInput);
-            
-            const astronomicalDayIndex = getAstronomicalDayIndex(currentTime, sunrise, sunset);
-            highlightDayColumns(astronomicalDayIndex);
+        );
+    });
+}
+
+function updateWidget() {
+    const sunriseInput = document.getElementById('sunrise').value;
+    const sunsetInput = document.getElementById('sunset').value;
+    const currentHourInput = document.getElementById('current-hour').value;
+
+    const currentTime = parseTime(currentHourInput);
+    const sunrise = parseTime(sunriseInput);
+    const sunset = parseTime(sunsetInput);
+
+    // Use astronomical day logic
+    const dayIndex = getAstronomicalDayIndex(currentTime, sunrise, sunset);
+
+    let isDaytime, hourIndex, startTime, duration;
+
+    if (currentTime >= sunrise && currentTime < sunset) {
+        // Daytime hour
+        isDaytime = true;
+        duration = (sunset - sunrise) / 12;
+        hourIndex = Math.floor((currentTime - sunrise) / duration);
+        hourIndex = Math.min(hourIndex, 11);
+        startTime = sunrise + (hourIndex * duration);
+    } else {
+        // Nighttime hour
+        isDaytime = false;
+        duration = (24 * 60 - (sunset - sunrise)) / 12;
+        let timeFromSunset;
+
+        if (currentTime >= sunset) {
+            timeFromSunset = currentTime - sunset;
+        } else {
+            timeFromSunset = (24 * 60 - sunset) + currentTime;
         }
 
-        // Get the day index based on astronomical day (not calendar day)
-        function getAstronomicalDayIndex(currentTime, sunrise, sunset) {
-            const calendarDate = new Date();
-            let calendarDayIndex;
-            
-            // Convert JavaScript day to our table index
-            switch(calendarDate.getDay()) {
-                case 0: calendarDayIndex = 1; break; // Sunday -> index 1
-                case 1: calendarDayIndex = 2; break; // Monday -> index 2
-                case 2: calendarDayIndex = 3; break; // Tuesday -> index 3
-                case 3: calendarDayIndex = 4; break; // Wednesday -> index 4
-                case 4: calendarDayIndex = 5; break; // Thursday -> index 5
-                case 5: calendarDayIndex = 6; break; // Friday -> index 6
-                case 6: calendarDayIndex = 0; break; // Saturday -> index 0
-            }
-            
-            if (currentTime >= sunrise && currentTime < sunset) {
-                // Daytime: use today's calendar day
-                return calendarDayIndex;
-            } else if (currentTime >= sunset) {
-                // After sunset: still today's astronomical day (same day continues into night)
-                return calendarDayIndex;
-            } else {
-                // Before sunrise (past midnight): we're still in yesterday's astronomical day
-                // Go back one day in our table order
-                return (calendarDayIndex + 6) % 7;
-            }
+        hourIndex = Math.floor(timeFromSunset / duration);
+        hourIndex = Math.min(hourIndex, 11);
+        startTime = sunset + (hourIndex * duration);
+    }
+
+    // Calculate planet - use the correct day for night hours
+    let baseIndex;
+    let planetIndex;
+
+    if (isDaytime) {
+        baseIndex = dayRulers[dayIndex];
+        planetIndex = (baseIndex + hourIndex) % 7;
+    } else {
+        // For night hours, use the CURRENT day's ruler (the day that just ended)
+        // because night continues from that day's sequence
+        baseIndex = dayRulers[dayIndex];
+        planetIndex = (baseIndex + 12 + hourIndex) % 7;
+
+        // But for highlighting, we need to highlight the night column
+        // which is shifted by one position in the night table
+        // Saturday (dayIndex=0) night goes to Sunday Night column (position 0)
+        // Sunday (dayIndex=1) night goes to Monday Night column (position 1)
+        // The dayIndex already matches the correct night column position
+    }
+
+    const endTime = startTime + duration;
+
+
+    $('summary').style.setProperty('--tone',colors[planetIndex]);
+    $('orb').textContent = symbols[planetIndex];
+    $('planet').textContent = nameOf(planetIndex);
+    $('range').textContent = range(startTime,endTime);
+    $('state').textContent = (live?t('الآن','Now'):t('معاينة','Preview'))+' · '+hourText(isDaytime,hourIndex);
+    $('message').textContent = messageOf(planetIndex);
+}
+
+function highlightCurrentHour() {
+    const currentHourInput = document.getElementById('current-hour').value;
+    const sunriseInput = document.getElementById('sunrise').value;
+    const sunsetInput = document.getElementById('sunset').value;
+
+    if (!currentHourInput || !sunriseInput || !sunsetInput) {
+        return;
+    }
+
+    // Remove previous current hour highlights
+    document.querySelectorAll('.current-hour').forEach(cell => {
+        cell.classList.remove('current-hour');
+    });
+
+    const currentTime = parseTime(currentHourInput);
+    const sunrise = parseTime(sunriseInput);
+    const sunset = parseTime(sunsetInput);
+
+    // Use the same astronomical day logic as everywhere else
+    const dayIndex = getAstronomicalDayIndex(currentTime, sunrise, sunset);
+
+    let targetTable, hourIndex;
+
+    if (currentTime >= sunrise && currentTime < sunset) {
+        // Daytime hour
+        targetTable = 'day-table';
+        const dayDuration = (sunset - sunrise) / 12;
+        hourIndex = Math.floor((currentTime - sunrise) / dayDuration);
+        hourIndex = Math.min(hourIndex, 11); // Ensure it doesn't exceed 11
+    } else {
+        // Nighttime hour
+        targetTable = 'night-table';
+        const nightDuration = (24 * 60 - (sunset - sunrise)) / 12;
+        let timeFromSunset;
+
+        if (currentTime >= sunset) {
+            timeFromSunset = currentTime - sunset;
+        } else {
+            // Past midnight
+            timeFromSunset = (24 * 60 - sunset) + currentTime;
         }
 
-        // Highlight the day columns based on dayIndex
-        function highlightDayColumns(dayIndex) {
-            // Remove previous highlights
-            document.querySelectorAll('.current-day').forEach(cell => {
-                cell.classList.remove('current-day');
-            });
+        hourIndex = Math.floor(timeFromSunset / nightDuration);
+        hourIndex = Math.min(hourIndex, 11); // Ensure it doesn't exceed 11
+    }
 
-            // Add current day highlight to headers
-            const dayHeaders = document.querySelectorAll('.day-header');
-            const nightDayHeaders = document.querySelectorAll('.night-day-header');
-            
-            if (dayHeaders[dayIndex]) {
-                dayHeaders[dayIndex].classList.add('current-day');
-            }
-            if (nightDayHeaders[dayIndex]) {
-                nightDayHeaders[dayIndex].classList.add('current-day');
-            }
+    // Highlight the specific cell using the correct astronomical day index
+    const table = document.getElementById(targetTable);
+    const rows = table.querySelectorAll('tbody tr');
 
-            // Highlight corresponding columns in both tables
-            const dayTable = document.getElementById('day-table');
-            const nightTable = document.getElementById('night-table');
-            
-            // For day table, highlight the current day column
-            const dayRows = dayTable.querySelectorAll('tbody tr');
-            dayRows.forEach(row => {
-                const cells = row.querySelectorAll('td');
-                if (cells[dayIndex + 1]) {
-                    cells[dayIndex + 1].classList.add('current-day');
-                }
-            });
-            
-            // For night table, highlight the same column position
-            const nightRows = nightTable.querySelectorAll('tbody tr');
-            nightRows.forEach(row => {
-                const cells = row.querySelectorAll('td');
-                if (cells[dayIndex + 1]) {
-                    cells[dayIndex + 1].classList.add('current-day');
-                }
-            });
+    if (rows[hourIndex]) {
+        const cells = rows[hourIndex].querySelectorAll('td');
+        if (cells[dayIndex + 1]) { // +1 because first column is hour number
+            cells[dayIndex + 1].classList.add('current-hour');
         }
+    }
+}
 
-        // Calculate planetary hours
-        function calculateTimes() {
-            const sunriseInput = document.getElementById('sunrise').value;
-            const sunsetInput = document.getElementById('sunset').value;
-
-            if (!sunriseInput || !sunsetInput) {
-                alert(currentLanguage === 'ar' ? 'يرجى إدخال أوقات الشروق والغروب' : 'Please enter sunrise and sunset times');
-                return;
-            }
-
-            const sunrise = parseTime(sunriseInput);
-            const sunset = parseTime(sunsetInput);
-
-            // Calculate day and night durations
-            const dayDuration = (sunset - sunrise) / 12; // 12 daytime hours
-            const nightDuration = (24 * 60 - (sunset - sunrise)) / 12; // 12 nighttime hours
-
-            // Generate tables
-            generateHoursTable('day-hours-body', sunrise, dayDuration, true);
-            generateHoursTable('night-hours-body', sunset, nightDuration, false);
-
-            // Re-highlight current day
-            highlightCurrentDay();
-            
-            // Highlight current hour if set
-            highlightCurrentHour();
-            
-            // Update widget
-            updateWidget();
-            
-            // Auto-set theme based on current hour
-            setAutoTheme();
-        }
-
-        // Parse time string to minutes
-        function parseTime(timeString) {
-            const [hours, minutes] = timeString.split(':').map(Number);
-            return hours * 60 + minutes;
-        }
-
-        // Format minutes to time string with 12/24 hour support
-        function formatTime(minutes) {
-            const hours24 = Math.floor(minutes / 60) % 24;
-            const mins = Math.floor(minutes % 60);
-            
-            if (is24HourFormat) {
-                return `${hours24.toString().padStart(2, '0')}:${mins.toString().padStart(2, '0')}`;
-            } else {
-                // 12-hour format
-                const hours12 = hours24 === 0 ? 12 : hours24 > 12 ? hours24 - 12 : hours24;
-                const ampm = hours24 >= 12 ? 'PM' : 'AM';
-                return `${hours12}:${mins.toString().padStart(2, '0')} ${ampm}`;
-            }
-        }
-
-        // Toggle between 12/24 hour format
-        function toggleTimeFormat() {
-            is24HourFormat = !is24HourFormat;
-            
-            // Update button text
-            const btn = document.getElementById('time-format-btn');
-            btn.textContent = is24HourFormat ? 
-                translations[currentLanguage].timeFormat24 : 
-                translations[currentLanguage].timeFormat12;
-            
-            // Recalculate to update all displayed times
-            calculateTimes();
-            updateWidget();
-        }
-
-        // Generate hours table
-        function generateHoursTable(bodyId, startTime, hourDuration, isDaytime) {
-            const tbody = document.getElementById(bodyId);
-            tbody.innerHTML = '';
-
-            for (let hour = 0; hour < 12; hour++) {
-                const row = document.createElement('tr');
-                
-                // Hour number
-                const hourCell = document.createElement('td');
-                hourCell.className = 'hour-number';
-                hourCell.textContent = hour + 1;
-                row.appendChild(hourCell);
-
-                // For each day of the week
-                for (let day = 0; day < 7; day++) {
-                    const cell = document.createElement('td');
-                    
-                    // Calculate planet index - keep the original logic
-                    const baseIndex = dayRulers[day];
-                    let planetIndex;
-                    
-                    if (isDaytime) {
-                        planetIndex = (baseIndex + hour) % 7;
-                    } else {
-                        // Night hours continue from where day hours left off
-                        planetIndex = (baseIndex + 12 + hour) % 7;
-                    }
-                    
-                    const planet = planets[planetIndex];
-                    
-                    // Calculate time
-                    const time = startTime + (hour * hourDuration);
-                    const timeString = formatTime(time);
-                    
-                    // Calculate duration in minutes and format it
-                    const durationMinutes = Math.round(hourDuration);
-                    const durationHours = Math.floor(durationMinutes / 60);
-                    const remainingMinutes = durationMinutes % 60;
-                    
-                    let durationText;
-                    if (durationHours > 0) {
-                        if (remainingMinutes > 0) {
-                            durationText = `${durationHours}h ${remainingMinutes}m`;
-                        } else {
-                            durationText = `${durationHours}h`;
-                        }
-                    } else {
-                        durationText = `${remainingMinutes}m`;
-                    }
-                    
-                    // Create planet cell content
-                    const planetCell = document.createElement('div');
-                    planetCell.className = 'planet-cell';
-                    
-                    const symbol = document.createElement('div');
-                    symbol.className = 'planet-symbol';
-                    symbol.textContent = planet.symbol;
-                    
-                    const name = document.createElement('div');
-                    name.className = 'planet-name';
-                    name.textContent = currentLanguage === 'ar' ? planet.name : planet.nameEn;
-                    
-                    const timeDiv = document.createElement('div');
-                    timeDiv.className = 'hour-time';
-                    timeDiv.textContent = timeString;
-                    
-                    const durationDiv = document.createElement('div');
-                    durationDiv.className = 'hour-duration';
-                    durationDiv.textContent = durationText;
-                    
-                    // Create tooltip with planetary guidance
-                    const tooltip = document.createElement('div');
-                    tooltip.className = 'tooltip';
-                    tooltip.textContent = planet.message;
-                    
-                    planetCell.appendChild(symbol);
-                    planetCell.appendChild(name);
-                    planetCell.appendChild(timeDiv);
-                    planetCell.appendChild(durationDiv);
-                    planetCell.appendChild(tooltip);
-                    
-                    cell.appendChild(planetCell);
-                    row.appendChild(cell);
-                }
-                
-                tbody.appendChild(row);
-            }
-        }
-
-        // Fetch sunrise/sunset times from API
-        async function fetchSunriseSunset(latitude, longitude) {
-            const apiUrl = `https://api.sunrisesunset.io/json?lat=${latitude}&lng=${longitude}&time_format=24`;
-            
-            const response = await fetch(apiUrl);
-            if (!response.ok) {
-                throw new Error('Failed to fetch sunrise/sunset data');
-            }
-            
-            const data = await response.json();
-            if (data.status !== 'OK') {
-                throw new Error('Invalid response from sunrise/sunset API');
-            }
-            
-            return {
-                sunrise: data.results.sunrise,
-                sunset: data.results.sunset
-            };
-        }
-
-        // Get current position using geolocation API
-        function getCurrentPosition() {
-            return new Promise((resolve, reject) => {
-                if (!navigator.geolocation) {
-                    reject(new Error('Geolocation is not supported by this browser.'));
-                    return;
-                }
-                
-                navigator.geolocation.getCurrentPosition(
-                    resolve,
-                    reject,
-                    {
-                        enableHighAccuracy: true,
-                        timeout: 10000,
-                        maximumAge: 600000 // 10 minutes cache
-                    }
-                );
-            });
-        }
-
-        // Get user location and auto-fill sunrise/sunset times
-        async function getLocationAndTimes() {
-            const autoBtn = document.getElementById('auto-location-btn');
-            const originalText = autoBtn.textContent;
-            
-            try {
-                // Update button to show loading
-                autoBtn.textContent = currentLanguage === 'ar' ? '⏳ جاري التحديد...' : '⏳ Getting location...';
-                autoBtn.disabled = true;
-                
-                // Get user's coordinates using geolocation
-                const position = await getCurrentPosition();
-                const latitude = position.coords.latitude;
-                const longitude = position.coords.longitude;
-                
-                // Update button to show fetching times
-                autoBtn.textContent = currentLanguage === 'ar' ? '🌅 جاري الحصول على الأوقات...' : '🌅 Fetching times...';
-                
-                // Fetch sunrise/sunset times from API
-                const sunData = await fetchSunriseSunset(latitude, longitude);
-                
-                // Update the input fields with the fetched times
-                document.getElementById('sunrise').value = sunData.sunrise;
-                document.getElementById('sunset').value = sunData.sunset;
-                
-                // Auto-calculate times
-                calculateTimes();
-                
-                // Enable auto-theme since we have valid times now
-                autoThemeEnabled = true;
-                setAutoTheme();
-                
-                // Show success message
-                autoBtn.textContent = currentLanguage === 'ar' ? '✅ تم بنجاح' : '✅ Success';
-                setTimeout(() => {
-                    autoBtn.textContent = originalText;
-                    autoBtn.disabled = false;
-                }, 2000);
-                
-            } catch (error) {
-                // Show error message
-                autoBtn.textContent = currentLanguage === 'ar' ? '❌ خطأ' : '❌ Error';
-                setTimeout(() => {
-                    autoBtn.textContent = originalText;
-                    autoBtn.disabled = false;
-                }, 2000);
-                
-                const errorMsg = currentLanguage === 'ar' 
-                    ? 'لا يمكن الحصول على الموقع أو أوقات الشروق والغروب. يرجى التحقق من إعدادات الموقع أو إدخال الأوقات يدوياً.'
-                    : 'Unable to get location or sunrise/sunset times. Please check location settings or enter times manually.';
-                alert(errorMsg);
-            }
-        }
-
-        // Widget functionality
-        function toggleWidget() {
-            const widget = document.getElementById('planetary-widget');
-            const toggle = document.getElementById('widget-toggle');
-            
-            if (widget.classList.contains('show')) {
-                widget.classList.remove('show');
-                toggle.style.display = 'block';
-            } else {
-                widget.classList.add('show');
-                toggle.style.display = 'none';
-                updateWidget();
-            }
-        }
-
-        function updateWidget() {
-            const sunriseInput = document.getElementById('sunrise').value;
-            const sunsetInput = document.getElementById('sunset').value;
-            const currentHourInput = document.getElementById('current-hour').value;
-            
-            if (!sunriseInput || !sunsetInput || !currentHourInput) {
-                document.getElementById('widget-symbol').textContent = '⏳';
-                document.getElementById('widget-planet').textContent = translations[currentLanguage].calculating;
-                document.getElementById('widget-time').textContent = translations[currentLanguage].setTimesFirst;
-                document.getElementById('widget-period').textContent = '...';
-                document.getElementById('widget-message').textContent = '...';
-                return;
-            }
-            
-            const currentTime = parseTime(currentHourInput);
-            const sunrise = parseTime(sunriseInput);
-            const sunset = parseTime(sunsetInput);
-            
-            // Use astronomical day logic
-            const dayIndex = getAstronomicalDayIndex(currentTime, sunrise, sunset);
-            
-            let isDaytime, hourIndex, startTime, duration;
-            
-            if (currentTime >= sunrise && currentTime < sunset) {
-                // Daytime hour
-                isDaytime = true;
-                duration = (sunset - sunrise) / 12;
-                hourIndex = Math.floor((currentTime - sunrise) / duration);
-                hourIndex = Math.min(hourIndex, 11);
-                startTime = sunrise + (hourIndex * duration);
-            } else {
-                // Nighttime hour
-                isDaytime = false;
-                duration = (24 * 60 - (sunset - sunrise)) / 12;
-                let timeFromSunset;
-                
-                if (currentTime >= sunset) {
-                    timeFromSunset = currentTime - sunset;
-                } else {
-                    timeFromSunset = (24 * 60 - sunset) + currentTime;
-                }
-                
-                hourIndex = Math.floor(timeFromSunset / duration);
-                hourIndex = Math.min(hourIndex, 11);
-                startTime = sunset + (hourIndex * duration);
-            }
-            
-            // Calculate planet - use the correct day for night hours
-            let baseIndex;
-            let planetIndex;
-            
-            if (isDaytime) {
-                baseIndex = dayRulers[dayIndex];
-                planetIndex = (baseIndex + hourIndex) % 7;
-            } else {
-                // For night hours, use the CURRENT day's ruler (the day that just ended)
-                // because night continues from that day's sequence
-                baseIndex = dayRulers[dayIndex];
-                planetIndex = (baseIndex + 12 + hourIndex) % 7;
-                
-                // But for highlighting, we need to highlight the night column
-                // which is shifted by one position in the night table
-                // Saturday (dayIndex=0) night goes to Sunday Night column (position 0)
-                // Sunday (dayIndex=1) night goes to Monday Night column (position 1)
-                // The dayIndex already matches the correct night column position
-            }
-            
-            const planet = planets[planetIndex];
-            const endTime = startTime + duration;
-            
-            // Update widget content
-            document.getElementById('widget-symbol').textContent = planet.symbol;
-            document.getElementById('widget-planet').textContent = currentLanguage === 'ar' ? planet.name : planet.nameEn;
-            document.getElementById('widget-time').textContent = `${formatTime(startTime)} - ${formatTime(endTime)}`;
-            document.getElementById('widget-period').textContent = isDaytime ? translations[currentLanguage].daytime : translations[currentLanguage].nighttime;
-            document.getElementById('widget-message').textContent = planet.message;
-        }
-
-        // Update widget translations
-        function updateWidgetTranslations() {
-            document.getElementById('widget-header').textContent = translations[currentLanguage].widgetHeader;
-            document.getElementById('widget-refresh').textContent = translations[currentLanguage].refresh;
-            document.getElementById('widget-close').textContent = translations[currentLanguage].close;
-            updateWidget();
-        }
-
-        // FIXED: Highlight current planetary hour using astronomical day logic
-        function highlightCurrentHour() {
-            const currentHourInput = document.getElementById('current-hour').value;
-            const sunriseInput = document.getElementById('sunrise').value;
-            const sunsetInput = document.getElementById('sunset').value;
-            
-            if (!currentHourInput || !sunriseInput || !sunsetInput) {
-                return;
-            }
-            
-            // Remove previous current hour highlights
-            document.querySelectorAll('.current-hour').forEach(cell => {
-                cell.classList.remove('current-hour');
-            });
-            
-            const currentTime = parseTime(currentHourInput);
-            const sunrise = parseTime(sunriseInput);
-            const sunset = parseTime(sunsetInput);
-            
-            // Use the same astronomical day logic as everywhere else
-            const dayIndex = getAstronomicalDayIndex(currentTime, sunrise, sunset);
-            
-            let targetTable, hourIndex;
-            
-            if (currentTime >= sunrise && currentTime < sunset) {
-                // Daytime hour
-                targetTable = 'day-table';
-                const dayDuration = (sunset - sunrise) / 12;
-                hourIndex = Math.floor((currentTime - sunrise) / dayDuration);
-                hourIndex = Math.min(hourIndex, 11); // Ensure it doesn't exceed 11
-            } else {
-                // Nighttime hour
-                targetTable = 'night-table';
-                const nightDuration = (24 * 60 - (sunset - sunrise)) / 12;
-                let timeFromSunset;
-                
-                if (currentTime >= sunset) {
-                    timeFromSunset = currentTime - sunset;
-                } else {
-                    // Past midnight
-                    timeFromSunset = (24 * 60 - sunset) + currentTime;
-                }
-                
-                hourIndex = Math.floor(timeFromSunset / nightDuration);
-                hourIndex = Math.min(hourIndex, 11); // Ensure it doesn't exceed 11
-            }
-            
-            // Highlight the specific cell using the correct astronomical day index
-            const table = document.getElementById(targetTable);
-            const rows = table.querySelectorAll('tbody tr');
-            
-            if (rows[hourIndex]) {
-                const cells = rows[hourIndex].querySelectorAll('td');
-                if (cells[dayIndex + 1]) { // +1 because first column is hour number
-                    cells[dayIndex + 1].classList.add('current-hour');
-                }
-            }
-        }
-
-        // Initialize the app when page loads
-        window.addEventListener('load', function() {
-            init();
-            
-            // Add event listener for current hour input
-            const currentHourInput = document.getElementById('current-hour');
-            if (currentHourInput) {
-                currentHourInput.addEventListener('change', function() {
-                    highlightCurrentHour();
-                    updateWidget();
-                    setAutoTheme();
-                });
-            }
-        });
-    </script>
-</body>
+function normalize(value) {
+    const v = value.trim().replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c));
+    const match = v.match(/^([01]?\d|2[0-3]):?([0-5]\d)(?::[0-5]\d)?$/);
+    return match ? match[1].padStart(2,'0')+':'+match[2] : '';
+}
+function setSun(rise,set) {
+    $('sunrise').value = rise;
+    $('sunset').value = set;
+}
+async function locate() {
+    const ticket = ++request;
+    pending = 'locating';
+    issue = '';
+    renderStatus();
+    try {
+        const {coords} = await getCurrentPosition();
+        if (ticket !== request) return;
+        pending = 'fetching';
+        renderStatus();
+        const data = await fetchSunriseSunset(coords.latitude,coords.longitude);
+        if (ticket !== request) return;
+        const rise = normalize(data.sunrise), set = normalize(data.sunset);
+        if (!rise || !set || rise >= set) throw Error();
+        setSun(rise,set);
+        source = 'local';
+    } catch (error) {
+        if (ticket !== request) return;
+        issue = error.code === 1 ? 'denied' : 'failed';
+    }
+    if (ticket === request) {
+        pending = '';
+        render();
+    }
+}
+let initial;
+['rise','set','clock'].forEach((key,i)=>{
+    $(key).onclick = ()=>{
+        initial = ids.map(id=>$(id).value);
+        initial.forEach((v,j)=>$('draft'+j).value=digits(v));
+        $('error').textContent = '';
+        $('settings').showModal();
+        $('draft'+i).select();
+    };
+});
+$('form').onsubmit = event=>{
+    event.preventDefault();
+    const [rise,set,time] = ids.map((_,i)=>normalize($('draft'+i).value));
+    if (!rise || !set || !time || rise>=set) {
+        $('error').textContent = t('أدخل الأوقات مثل ٠٦:٣٠ واجعل الشروق قبل الغروب.','Use times like 06:30. Sunrise must precede sunset.');
+        return;
+    }
+    if (rise!==initial[0] || set!==initial[1]) {
+        request++;
+        pending = issue = '';
+        source = 'manual';
+        setSun(rise,set);
+    }
+    if (time!==initial[2]) {
+        live = false;
+        $('current-hour').value = time;
+    }
+    $('settings').close();
+    render();
+};
+$('language').onclick = ()=>{
+    ar = !ar;
+    preference('language',t('ar','en'));
+    render();
+};
+$('format').onclick = ()=>{
+    is24HourFormat = !is24HourFormat;
+    preference('format',is24HourFormat?'24':'12');
+    render();
+};
+$('cancel').onclick = ()=>$('settings').close();
+$('close').onclick = ()=>$('detail').close();
+$('locate').onclick = locate;
+$('jump').onclick = ()=>{
+    const button = document.querySelector('.current-hour button');
+    button.scrollIntoView({block:'center'});
+    button.focus({preventScroll:true});
+};
+let date;
+function tick(force=false) {
+    const now = new Date();
+    const changed = date && date!==now.toDateString();
+    const time = now.toTimeString().slice(0,5);
+    if (!force && !changed && (!live || time===$('current-hour').value)) return;
+    date = now.toDateString();
+    if (live) $('current-hour').value = time;
+    if (!force && !changed) {
+        // Preserve focus on grid buttons while the clock advances.
+        $('clock').querySelector('bdi').textContent = formatTime(parseTime(time));
+        highlightCurrentDay();
+        highlightCurrentHour();
+        updateWidget();
+        return;
+    }
+    if (changed && source==='local') {
+        source = 'stale';
+        locate();
+    }
+    render();
+}
+$('now').onclick = ()=>{ live=true; tick(true); };
+tick(true);
+locate();
+setInterval(()=>tick(),1000);
+document.addEventListener('visibilitychange',()=>tick());
+</script>
 </html>
