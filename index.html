@@ -891,4 +891,11 @@ window.addEventListener('online',()=>{
     if (calendar.failed) { calendar.retryAt = 0; refreshHijri(); }
 });
 </script>
+<script>
+// The default scope is this project's directory, never the whole GitHub Pages host.
+if (location.protocol !== 'file:' && 'serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./revalidate.js', {updateViaCache: 'none'})
+        .catch(error => console.warn('Page revalidation unavailable', error));
+}
+</script>
 </html>
