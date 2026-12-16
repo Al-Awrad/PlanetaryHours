@@ -11,6 +11,8 @@ main{max-width:1510px;margin:auto;padding:22px 3vw 40px}
 header,.row,nav,.tools,h2,.legend,.fields{display:flex;align-items:center;gap:12px}
 header,h2,.tools{justify-content:space-between}
 header{margin-bottom:20px}
+#hijri{font-size:14px;color:var(--gold);margin-top:2px}
+nav{flex-shrink:0}
 h1,h2,p{margin:0}
 h1{font:normal 30px Georgia,serif}
 :lang(ar) h1{font:600 26px Tahoma,sans-serif}
@@ -83,7 +85,7 @@ main{padding:14px 9px 30px}
 header,nav,.fields{gap:5px}
 header{margin-bottom:14px}
 h1,:lang(ar) h1{font-size:20px}
-#date,small,#status{font-size:12px}
+#date,#hijri,small,#status{font-size:12px}
 button,.fields button{padding:8px;font-size:14px}
 .hero{padding:15px;gap:14px;margin-bottom:10px}
 #orb{width:68px;height:68px;font-size:40px}
@@ -102,7 +104,7 @@ h2{font-size:16px;padding:12px}
 }
 </style>
 <main>
-<header><div><h1 id="title"></h1><div id="date"></div></div>
+<header><div><h1 id="title"></h1><div id="date"></div><div id="hijri" role="status"></div></div>
 <nav><button id="format"></button><button id="language"></button></nav></header>
 <section class="hero">
 <svg id="sky" viewBox="0 0 700 230" preserveAspectRatio="xMinYMid slice" aria-hidden="true">
@@ -231,11 +233,72 @@ function renderStatus() {
     $('locate').disabled = !!pending;
     $('locate').textContent = source === 'local' ? t('تحديث الموقع','Refresh location') : t('استخدام موقعي','Use my location');
 }
+const hijriMonths = {
+    ar: ['محرم','صفر','ربيع الأول','ربيع الآخر','جمادى الأولى','جمادى الآخرة','رجب','شعبان','رمضان','شوال','ذو القعدة','ذو الحجة'],
+    en: ['Muharram','Safar','Rabi al-Awwal','Rabi al-Thani','Jumada al-Awwal','Jumada al-Thani','Rajab','Shaaban','Ramadan','Shawwal','Dhu al-Qadah','Dhu al-Hijjah']
+};
+const calendar = {key:'', value:null, pending:false, retryAt:0, failed:false};
+
+function displayHijri() {
+    const el = $('hijri');
+    const h = calendar.value;
+    el.title = t('التقويم السعودي عبر الأذان. قد تختلف رؤية الهلال محليًا.',
+                 'Saudi calendar via AlAdhan. Local moon sightings may differ.');
+    if (!h) {
+        el.textContent = calendar.failed
+            ? t('التاريخ الهجري غير متاح حاليًا','Hijri date temporarily unavailable')
+            : t('جارٍ جلب التاريخ الهجري…','Loading Hijri date…');
+        return;
+    }
+    const month = hijriMonths[t('ar','en')][h.month - 1];
+    const label = calendar.failed ? t('آخر تحديث اليوم','Last checked today') : t('السعودية','Saudi calendar');
+    el.textContent = digits(h.day) + ' ' + month + ' ' + digits(h.year) + t(' هـ',' AH') + ' · ' + label;
+}
+
+// Pair the local civil date with AlAdhan's sighting-adjusted Saudi calendar.
+// https://api.aladhan.com/v1/islamicCalendar/methods
+async function refreshHijri(now = new Date()) {
+    const key = [now.getDate(),now.getMonth()+1,now.getFullYear()]
+        .map(n=>String(n).padStart(2,'0')).join('-');
+    if (calendar.key === key && (calendar.pending || Date.now() < calendar.retryAt)) return;
+    if (calendar.key !== key) {
+        Object.assign(calendar,{key,value:null,failed:false});
+        displayHijri();
+    }
+    calendar.pending = true;
+    const controller = new AbortController();
+    const timeout = setTimeout(()=>controller.abort(),10000);
+    try {
+        const response = await fetch('https://api.aladhan.com/v1/gToH/'+key+'?calendarMethod=HJCoSA',
+            {signal:controller.signal,cache:'no-store',referrerPolicy:'no-referrer'});
+        if (!response.ok) throw Error();
+        const {data} = await response.json();
+        const h = data?.hijri;
+        const day = Number(h?.day), month = Number(h?.month?.number), year = Number(h?.year);
+        if (data?.gregorian?.date !== key || h?.method !== 'HJCoSA' ||
+            ![day,month,year].every(Number.isInteger) || day<1 || day>30 ||
+            month<1 || month>12 || year<1) throw Error();
+        if (calendar.key !== key) return;
+        calendar.value = {day,month,year};
+        calendar.failed = false;
+    } catch {
+        if (calendar.key === key) calendar.failed = true;
+    } finally {
+        clearTimeout(timeout);
+        if (calendar.key === key) {
+            calendar.pending = false;
+            calendar.retryAt = Date.now() + (calendar.failed ? 5 : 120)*60000;
+            displayHijri();
+        }
+    }
+}
+
 function render() {
     document.documentElement.lang = t('ar','en');
     document.documentElement.dir = t('rtl','ltr');
     document.title = $('title').textContent = t('الساعات الكوكبية','Planetary Hours');
     $('date').textContent = new Date().toLocaleDateString(t('ar-EG','en-US'),{dateStyle:'full'});
+    displayHijri();
     $('language').textContent = t('الإنجليزية','Arabic');
     $('format').textContent = is24HourFormat ? t('٢٤ س','24h') : t('١٢ س','12h');
     $('language').title = t('تغيير اللغة','Change language');
@@ -740,6 +803,7 @@ $('jump').onclick = ()=>{
 let date;
 function tick(force=false) {
     const now = new Date();
+    if (date !== now.toDateString() || (!document.hidden && Date.now() >= calendar.retryAt)) refreshHijri(now);
     const changed = date && date!==now.toDateString();
     const time = now.toTimeString().slice(0,5);
     if (!force && !changed && (!live || time===$('current-hour').value)) return;
@@ -764,5 +828,8 @@ tick(true);
 locate();
 setInterval(()=>tick(),1000);
 document.addEventListener('visibilitychange',()=>tick());
+window.addEventListener('online',()=>{
+    if (calendar.failed) { calendar.retryAt = 0; refreshHijri(); }
+});
 </script>
 </html>
