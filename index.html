@@ -11,7 +11,13 @@ main{max-width:1510px;margin:auto;padding:22px 3vw 40px}
 header,.row,nav,.tools,h2,.legend,.fields{display:flex;align-items:center;gap:12px}
 header,h2,.tools{justify-content:space-between}
 header{margin-bottom:20px}
-#hijri{font-size:14px;color:var(--gold);margin-top:2px}
+#hijri{font-size:14px;color:var(--gold);margin-top:2px;padding:3px 0;border:0;background:none;text-align:start}
+#hijri:hover{text-decoration:underline}
+#hijri::after{content:" ⌄"}
+#offsetChoices{display:flex;gap:6px;margin-top:18px}
+#offsetChoices button{flex:1;padding:10px 4px}
+#offsetChoices [aria-pressed=true]{color:#101628;background:var(--gold)}
+#offsetNote{color:var(--muted);margin-top:10px}
 nav{flex-shrink:0}
 h1,h2,p{margin:0}
 h1{font:normal 30px Georgia,serif}
@@ -104,7 +110,7 @@ h2{font-size:16px;padding:12px}
 }
 </style>
 <main>
-<header><div><h1 id="title"></h1><div id="date"></div><div id="hijri" role="status"></div></div>
+<header><div><h1 id="title"></h1><div id="date"></div><button id="hijri" aria-haspopup="dialog" aria-live="polite"></button></div>
 <nav><button id="format"></button><button id="language"></button></nav></header>
 <section class="hero">
 <svg id="sky" viewBox="0 0 700 230" preserveAspectRatio="xMinYMid slice" aria-hidden="true">
@@ -118,6 +124,13 @@ h2{font-size:16px;padding:12px}
 <div class="legend" id="legend"></div>
 <div class="tables"><section id="day"></section><section id="night"></section></div>
 </main>
+<dialog id="offsetDialog" aria-labelledby="offsetTitle">
+<h2 id="offsetTitle"></h2>
+<p id="offsetDescription"></p>
+<p id="offsetNote"></p>
+<div id="offsetChoices"><button value="-1"></button><button value="0"></button><button value="1"></button></div>
+<div class="row"><button id="offsetClose"></button></div>
+</dialog>
 <dialog id="settings" aria-labelledby="editTitle"><form id="form" novalidate>
 <h2 id="editTitle"></h2><div class="fields"><label><small id="riseLabel"></small><input id="draft0" value="06:00" dir="ltr" maxlength="5"></label>
 <label><small id="setLabel"></small><input id="draft1" value="18:00" dir="ltr" maxlength="5"></label>
@@ -237,7 +250,43 @@ const hijriMonths = {
     ar: ['محرم','صفر','ربيع الأول','ربيع الآخر','جمادى الأولى','جمادى الآخرة','رجب','شعبان','رمضان','شوال','ذو القعدة','ذو الحجة'],
     en: ['Muharram','Safar','Rabi al-Awwal','Rabi al-Thani','Jumada al-Awwal','Jumada al-Thani','Rajab','Shaaban','Ramadan','Shawwal','Dhu al-Qadah','Dhu al-Hijjah']
 };
-const calendar = {key:'', value:null, pending:false, retryAt:0, failed:false};
+const calendar = {sequence:0, key:'', value:null, pending:false, retryAt:0, failed:false};
+
+const savedOffset = Number(preference('hijriOffset'));
+let offset = [-1,1].includes(savedOffset) ? savedOffset : 0;
+const offsetLabel = n => [
+    t('يوم سابق','−1 day'), t('دون تعديل','No change'), t('يوم لاحق','+1 day')
+][n+1];
+
+$('hijri').onclick = ()=>{
+    $('offsetTitle').textContent = t('ضبط التاريخ الهجري','Adjust Hijri date');
+    $('offsetDescription').textContent = t(
+        'يتغيّر التاريخ الهجري عند الغروب حسب التقويم السعودي. يمكنك تقديمه أو تأخيره يومًا لموافقة رؤية الهلال في منطقتك.',
+        'The Hijri date follows the Saudi calendar and changes at sunset. Shift it by one day to match your local moon sighting.');
+    const sunset = formatTime(parseTime($('sunset').value));
+    const basis = {
+        local:t('غروب الشمس في موقعك','Local sunset'),
+        manual:t('وقت الغروب المُدخل','Manual sunset'),
+        default:t('وقت غروب افتراضي','Sample sunset'),
+        stale:t('وقت غروب الأمس','Yesterday’s sunset')
+    };
+    $('offsetNote').innerHTML = basis[source]+' · <bdi dir="ltr">'+sunset+'</bdi>';
+    $('offsetClose').textContent = t('إغلاق','Close');
+    for (const button of $('offsetChoices').children) {
+        const n = Number(button.value);
+        button.textContent = offsetLabel(n);
+        button.setAttribute('aria-pressed',String(n===offset));
+        button.onclick = ()=>{
+            offset = n;
+            preference('hijriOffset',String(n));
+            $('offsetDialog').close();
+            refreshHijri();
+            displayHijri();
+        };
+    }
+    $('offsetDialog').showModal();
+};
+$('offsetClose').onclick = ()=>$('offsetDialog').close();
 
 function displayHijri() {
     const el = $('hijri');
@@ -251,20 +300,29 @@ function displayHijri() {
         return;
     }
     const month = hijriMonths[t('ar','en')][h.month - 1];
-    const label = calendar.failed ? t('آخر تحديث اليوم','Last checked today') : t('السعودية','Saudi calendar');
+    const label = [
+        source==='default' || source==='stale' ? t('تقديري','Estimated') : '',
+        offset ? offsetLabel(offset) : t('السعودية','Saudi calendar'),
+        calendar.failed ? t('محفوظ','Cached') : ''
+    ].filter(Boolean).join(' · ');
     el.textContent = digits(h.day) + ' ' + month + ' ' + digits(h.year) + t(' هـ',' AH') + ' · ' + label;
 }
 
 // Pair the local civil date with AlAdhan's sighting-adjusted Saudi calendar.
 // https://api.aladhan.com/v1/islamicCalendar/methods
 async function refreshHijri(now = new Date()) {
-    const key = [now.getDate(),now.getMonth()+1,now.getFullYear()]
+    // Always use the real clock, even during a planetary-hour preview.
+    // Shift the lookup date in civil days so DST and month boundaries are safe.
+    const afterSunset = now.getHours()*60 + now.getMinutes() >= parseTime($('sunset').value);
+    const lookup = new Date(now.getFullYear(),now.getMonth(),now.getDate()+Number(afterSunset)+offset,12);
+    const key = [lookup.getDate(),lookup.getMonth()+1,lookup.getFullYear()]
         .map(n=>String(n).padStart(2,'0')).join('-');
     if (calendar.key === key && (calendar.pending || Date.now() < calendar.retryAt)) return;
     if (calendar.key !== key) {
         Object.assign(calendar,{key,value:null,failed:false});
         displayHijri();
     }
+    const ticket = ++calendar.sequence;
     calendar.pending = true;
     const controller = new AbortController();
     const timeout = setTimeout(()=>controller.abort(),10000);
@@ -278,14 +336,14 @@ async function refreshHijri(now = new Date()) {
         if (data?.gregorian?.date !== key || h?.method !== 'HJCoSA' ||
             ![day,month,year].every(Number.isInteger) || day<1 || day>30 ||
             month<1 || month>12 || year<1) throw Error();
-        if (calendar.key !== key) return;
+        if (ticket !== calendar.sequence) return;
         calendar.value = {day,month,year};
         calendar.failed = false;
     } catch {
-        if (calendar.key === key) calendar.failed = true;
+        if (ticket === calendar.sequence) calendar.failed = true;
     } finally {
         clearTimeout(timeout);
-        if (calendar.key === key) {
+        if (ticket === calendar.sequence) {
             calendar.pending = false;
             calendar.retryAt = Date.now() + (calendar.failed ? 5 : 120)*60000;
             displayHijri();
@@ -298,6 +356,7 @@ function render() {
     document.documentElement.dir = t('rtl','ltr');
     document.title = $('title').textContent = t('الساعات الكوكبية','Planetary Hours');
     $('date').textContent = new Date().toLocaleDateString(t('ar-EG','en-US'),{dateStyle:'full'});
+    refreshHijri();
     displayHijri();
     $('language').textContent = t('الإنجليزية','Arabic');
     $('format').textContent = is24HourFormat ? t('٢٤ س','24h') : t('١٢ س','12h');
@@ -803,7 +862,7 @@ $('jump').onclick = ()=>{
 let date;
 function tick(force=false) {
     const now = new Date();
-    if (date !== now.toDateString() || (!document.hidden && Date.now() >= calendar.retryAt)) refreshHijri(now);
+    if (!document.hidden) refreshHijri(now);
     const changed = date && date!==now.toDateString();
     const time = now.toTimeString().slice(0,5);
     if (!force && !changed && (!live || time===$('current-hour').value)) return;
