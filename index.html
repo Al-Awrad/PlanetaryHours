@@ -109,7 +109,7 @@ h2{font-size:16px;padding:12px}
 <defs><pattern id="stars" width="157" height="91" patternUnits="userSpaceOnUse"><path fill="#fff" d="M12 35h1v1h-1zM83 56h1v1h-1zM146 20h1v1h-1zM65 7l.7 3 3 .7-3 .7-.7 3-.7-3-3-.7 3-.7z"/></pattern></defs>
 <path fill="url(#stars)" opacity=".42" d="M0 0h700v230H0z"/>
 <g transform="rotate(-28 90 115)" fill="none" stroke="#ffffff21"><ellipse cx="90" cy="115" rx="175" ry="89"/><ellipse cx="90" cy="115" rx="250" ry="122"/><circle cx="265" cy="115" r="4" fill="#e2c28b"/><circle cx="90" cy="237" r="3" fill="#fff"/></g></svg>
-<div id="summary"><div id="orb"></div><div><div id="state"></div><div id="planet"></div><bdi dir="ltr" id="range"></bdi><p id="message"></p></div></div>
+<div id="summary"><div id="orb"></div><div><div id="state"></div><div id="planet"></div><span id="range"></span><p id="message"></p></div></div>
 <div><div class="fields"><button id="rise"></button><button id="set"></button><button id="clock"></button></div>
 <div class="tools"><button class="primary" id="locate"></button><button id="now"></button><button id="jump"></button></div>
 <p id="status" role="status"></p></div></section>
@@ -210,7 +210,8 @@ const messageOf = i => t(planets[i].message, guidance[i]);
 const days = () => t('السبت الأحد الاثنين الثلاثاء الأربعاء الخميس الجمعة','Saturday Sunday Monday Tuesday Wednesday Thursday Friday').split(' ');
 const period = day => day ? t('النهار','Day') : t('الليل','Night');
 const hourText = (day,h) => period(day) + ' · ' + t('الساعة ','Hour ') + digits(h+1);
-const range = (a,b) => ar ? '\u2066'+formatTime(a)+'\u2069 – \u2066'+formatTime(b)+'\u2069' : formatTime(a)+' – '+formatTime(b);
+// In Arabic, read the interval right to left while keeping each clock time left to right.
+const range = (a,b) => ar ? '\u2067\u2066'+formatTime(a)+'\u2069 – \u2066'+formatTime(b)+'\u2069\u2069' : formatTime(a)+' – '+formatTime(b);
 function heading(day,d) {
     const next = days()[(d+1)%7];
     return day ? days()[d] : t('ليلة '+next,'Night before '+next);
@@ -273,7 +274,7 @@ function buildTable(key, duration, day) {
 function showDetail(i, day, d, h, times) {
     $('detailTitle').textContent = symbols[i]+' '+nameOf(i);
     $('detailTitle').style.color = colors[i];
-    $('info').innerHTML = `${heading(day,d)} · ${hourText(day,h)}<br><bdi dir="ltr">${times}</bdi><p>${messageOf(i)}</p>`;
+    $('info').innerHTML = `${heading(day,d)} · ${hourText(day,h)}<br><span class="detail-range">${times}</span><p>${messageOf(i)}</p>`;
     $('detail').showModal();
 }
 function highlightCurrentDay() {
