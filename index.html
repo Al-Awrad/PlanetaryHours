@@ -37,6 +37,15 @@ section,dialog{background:var(--panel);border:1px solid var(--line);border-radiu
 #planet{font:normal 40px Georgia,serif;color:var(--tone)}
 :lang(ar) #planet{font:600 34px Tahoma,sans-serif}
 #range{font-size:19px;font-variant-numeric:tabular-nums}
+#summary>div:last-child{flex:1;min-width:0}
+#hour-progress{margin-top:10px;max-width:370px}
+#elapsed{display:block;width:100%;height:7px;appearance:none;border:0;border-radius:8px;overflow:hidden;background:#ffffff24;accent-color:var(--tone)}
+#elapsed::-webkit-progress-bar{background:transparent}
+#elapsed::-webkit-progress-value{background:var(--tone);border-radius:8px}
+#elapsed::-moz-progress-bar{background:var(--tone);border-radius:8px}
+#progress-text{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 8px;margin-top:5px;font-size:13px;color:#dce5fa;font-variant-numeric:tabular-nums}
+#remaining{color:var(--tone);font-weight:600}
+@media(max-width:420px){#progress-text{font-size:12px}}
 #message{color:#d0d6ea;margin-top:5px}
 #state{color:var(--gold);font-weight:600}
 .tools{gap:6px;flex-wrap:wrap}
@@ -117,7 +126,12 @@ h2{font-size:16px;padding:12px}
 <defs><pattern id="stars" width="157" height="91" patternUnits="userSpaceOnUse"><path fill="#fff" d="M12 35h1v1h-1zM83 56h1v1h-1zM146 20h1v1h-1zM65 7l.7 3 3 .7-3 .7-.7 3-.7-3-3-.7 3-.7z"/></pattern></defs>
 <path fill="url(#stars)" opacity=".42" d="M0 0h700v230H0z"/>
 <g transform="rotate(-28 90 115)" fill="none" stroke="#ffffff21"><ellipse cx="90" cy="115" rx="175" ry="89"/><ellipse cx="90" cy="115" rx="250" ry="122"/><circle cx="265" cy="115" r="4" fill="#e2c28b"/><circle cx="90" cy="237" r="3" fill="#fff"/></g></svg>
-<div id="summary"><div id="orb"></div><div><div id="state"></div><div id="planet"></div><span id="range"></span><p id="message"></p></div></div>
+<div id="summary"><div id="orb"></div><div><div id="state"></div><div id="planet"></div><span id="range"></span>
+<div id="hour-progress">
+<progress id="elapsed" max="1"></progress>
+<div id="progress-text"><span id="percent"></span><span id="remaining" role="timer"></span></div>
+</div>
+<p id="message"></p></div></div>
 <div><div class="fields"><button id="rise"></button><button id="set"></button><button id="clock"></button></div>
 <div class="tools"><button class="primary" id="locate"></button><button id="now"></button><button id="jump"></button></div>
 <p id="status" role="status"></p></div></section>
@@ -378,8 +392,10 @@ function render() {
     renderStatus();
     calculateTimes();
 }
+// Match the first whole clock minute inside the interval, allowing for floating-point noise.
+const displayMinute = minutes => Math.ceil(minutes-1e-9);
 function formatTime(minutes) {
-    return digits(rawTime(minutes).replace('AM',t('ص','AM')).replace('PM',t('م','PM')));
+    return digits(rawTime(displayMinute(minutes)).replace('AM',t('ص','AM')).replace('PM',t('م','PM')));
 }
 function buildTable(key, duration, day) {
     const title = day ? t('ساعات النهار','Daylight hours') : t('ساعات الليل','Night hours');
@@ -650,6 +666,22 @@ function getCurrentPosition() {
     });
 }
 
+// The grid evaluates whole minutes. Count down to the first minute
+// belonging to the next hour, including intervals that cross midnight.
+let hourStart, hourEnd;
+function updateProgress(now) {
+    const minute = parseTime($('current-hour').value);
+    const seconds = (minute + (minute < hourStart ? 1440 : 0))*60 + (live ? now.getSeconds() : 0);
+    const fraction = Math.max(0,Math.min(1,(seconds-hourStart*60)/((hourEnd-hourStart)*60)));
+    const left = Math.max(0,hourEnd*60-seconds);
+    const mins = digits(Math.floor(left/60));
+    const secs = digits(String(left%60).padStart(2,'0'));
+    const percent = digits(Math.floor(fraction*100));
+    $('elapsed').value = fraction;
+    $('percent').textContent = t(`انقضى ${percent}٪`,`${percent}% elapsed`);
+    $('remaining').textContent = t(`المتبقي ${mins} د ${secs} ث`,`${mins}m ${secs}s left`);
+}
+
 function updateWidget() {
     const sunriseInput = document.getElementById('sunrise').value;
     const sunsetInput = document.getElementById('sunset').value;
@@ -715,6 +747,10 @@ function updateWidget() {
     $('orb').textContent = symbols[planetIndex];
     $('planet').textContent = nameOf(planetIndex);
     $('range').textContent = range(startTime,endTime);
+    hourStart = displayMinute(startTime);
+    hourEnd = displayMinute(endTime);
+    $('elapsed').setAttribute('aria-label',t('النسبة المنقضية من الساعة الكوكبية','Current planetary hour elapsed'));
+    updateProgress(new Date());
     $('state').textContent = (live?t('الآن','Now'):t('معاينة','Preview'))+' · '+hourText(isDaytime,hourIndex);
     $('message').textContent = messageOf(planetIndex);
 }
@@ -865,7 +901,10 @@ function tick(force=false) {
     if (!document.hidden) refreshHijri(now);
     const changed = date && date!==now.toDateString();
     const time = now.toTimeString().slice(0,5);
-    if (!force && !changed && (!live || time===$('current-hour').value)) return;
+    if (!force && !changed && (!live || time===$('current-hour').value)) {
+        if (live && !document.hidden) updateProgress(now);
+        return;
+    }
     date = now.toDateString();
     if (live) $('current-hour').value = time;
     if (!force && !changed) {
